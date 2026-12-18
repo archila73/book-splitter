@@ -46,17 +46,17 @@
       box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65), 0 0 12px rgba(56, 189, 248, 0.65);
       transform: translateX(-50%);
       pointer-events: none;
-      z-index: 22;
+      z-index: 20;
     }
     .guide-hit {
       position: absolute;
-      top: 0;
-      bottom: 0;
+      top: 48px;
+      bottom: 52px;
       width: 44px;
       transform: translateX(-50%);
       cursor: ew-resize;
       touch-action: none;
-      z-index: 30;
+      z-index: 25;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -111,7 +111,7 @@
     .safe-frame {
       position: absolute;
       inset: 4% 3%;
-      border: 1px dashed rgba(255, 255, 255, 0.28);
+      border: 1px dashed rgba(255, 255, 255, 0.32);
       border-radius: 10px;
       pointer-events: none;
       z-index: 12;
@@ -120,7 +120,7 @@
       position: absolute;
       width: 20px;
       height: 20px;
-      border-color: rgba(255, 255, 255, 0.7);
+      border-color: rgba(255, 255, 255, 0.8);
       border-style: solid;
       border-width: 0;
     }
@@ -232,12 +232,12 @@
   <!-- Top Header -->
   <header id="app-header" class="shrink-0 h-13 sm:h-14 px-3 sm:px-5 py-2 bg-[#0f131c]/95 border-b border-white/10 flex items-center justify-between gap-2 z-40">
     <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
+      <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 shrink-0">
         <i data-lucide="book-open" class="w-4 h-4"></i>
       </div>
       <div class="min-w-0">
-        <h1 class="text-sm sm:text-base font-semibold leading-tight truncate">BookSplit <span class="text-emerald-400 font-normal text-xs">Auto</span></h1>
-        <p class="text-[11px] text-gray-400 leading-tight hidden sm:block">자동 페이지 인식 · 즉시 연속 촬영 · PDF/ZIP</p>
+        <h1 class="text-sm sm:text-base font-semibold leading-tight truncate">BookSplit <span class="text-sky-400 font-normal text-xs">MVP</span></h1>
+        <p class="text-[11px] text-gray-400 leading-tight hidden sm:block">경량 가로모드 · 즉시 연속 촬영 · PDF/ZIP</p>
       </div>
     </div>
 
@@ -256,10 +256,6 @@
 
     <!-- Right Quick Actions -->
     <div class="flex items-center gap-1.5 shrink-0">
-      <button id="btn-detect-header" type="button" title="페이지 자동 인식 토글" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-medium flex items-center gap-1 transition">
-        <i data-lucide="scan" class="w-3.5 h-3.5"></i>
-        <span id="detect-label-header">자동인식</span>
-      </button>
       <button id="btn-autosave-header" type="button" title="즉시 연속 저장 / 검수 모드 전환" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-medium hidden md:flex items-center gap-1 transition">
         <i data-lucide="zap" class="w-3.5 h-3.5"></i>
         <span id="autosave-label-header">즉시저장</span>
@@ -301,18 +297,15 @@
           <!-- Static Loaded Image Preview -->
           <img id="static-preview" alt="미리보기 책 이미지" class="w-full h-full object-contain hidden bg-black" />
 
-          <!-- Real-Time Page Auto-Detection Overlay Canvas (vFlat-style mint overlay) -->
-          <canvas id="detect-overlay" class="absolute inset-0 w-full h-full pointer-events-none z-15 hidden"></canvas>
-
           <!-- Fallback / Empty Camera State -->
           <div id="camera-placeholder" class="max-w-md w-full mx-4 p-6 rounded-2xl bg-[#131824] border border-white/10 text-center space-y-3 shadow-2xl z-20">
-            <div class="placeholder-icon w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
+            <div class="placeholder-icon w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
               <i data-lucide="camera" class="w-7 h-7"></i>
             </div>
             <div>
               <h2 class="text-base font-semibold text-white">책 촬영 카메라 시작</h2>
               <p id="camera-status-msg" class="text-xs text-gray-400 mt-1 leading-relaxed">
-                펼쳐진 책 영역을 자동으로 인식하고, 셔터를 누르면<br/>확인 창 없이 즉시 분할 저장되어 연속 촬영할 수 있습니다.
+                중앙 가이드선에 제본선을 맞추고 셔터를 누르면<br/>확인 창 없이 즉시 분할 저장되어 빠르게 연속 촬영할 수 있습니다.
               </p>
             </div>
             <div class="flex flex-col sm:flex-row gap-2 justify-center">
@@ -321,7 +314,7 @@
                 카메라 켜기
               </button>
               <button id="btn-load-sample" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-sm font-medium transition flex items-center justify-center gap-2">
-                <i data-lucide="sparkles" class="w-4 h-4 text-emerald-300"></i>
+                <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i>
                 샘플 책 불러오기
               </button>
             </div>
@@ -333,41 +326,7 @@
             </div>
           </div>
 
-          <!-- Compact Mobile Landscape Floating Quick Controls -->
-          <div id="landscape-floating-bar" class="hidden absolute bottom-2.5 left-2.5 z-30 items-center gap-1.5 flex-wrap max-w-[85%]">
-            <button id="btn-detect-float" type="button" class="px-2.5 py-1 rounded-full bg-emerald-600/80 backdrop-blur border border-emerald-300/40 text-[11px] font-medium text-white flex items-center gap-1">
-              <i data-lucide="scan" class="w-3 h-3"></i>
-              <span id="detect-label-float">자동인식 ON</span>
-            </button>
-            <button id="btn-autosave-float" type="button" class="px-2.5 py-1 rounded-full bg-sky-600/80 backdrop-blur border border-sky-300/40 text-[11px] font-medium text-white flex items-center gap-1">
-              <i data-lucide="zap" class="w-3 h-3"></i>
-              <span id="autosave-label-float">즉시저장</span>
-            </button>
-            <button id="btn-order-float" type="button" class="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
-              <i data-lucide="arrow-left-right" class="w-3 h-3 text-sky-400"></i>
-              <span id="order-label-float">좌→우</span>
-            </button>
-            <button id="btn-fullscreen-float" type="button" class="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
-              <i data-lucide="maximize-2" class="w-3 h-3 text-sky-400"></i>
-              <span>전체화면</span>
-            </button>
-            <button id="btn-switch-camera" type="button" title="다른 카메라 렌즈로 전환" class="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
-              <i data-lucide="switch-camera" class="w-3 h-3 text-sky-400"></i>
-              <span>렌즈 전환</span>
-            </button>
-            <button id="btn-restart-camera" type="button" title="카메라 다시 켜기" class="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
-              <i data-lucide="refresh-cw" class="w-3 h-3 text-sky-400"></i>
-              <span>재연결</span>
-            </button>
-          </div>
-
-          <!-- Black-Frame Auto-Diagnostic Banner -->
-          <div id="black-frame-banner" class="hidden absolute top-12 left-1/2 -translate-x-1/2 z-35 px-3 py-2 rounded-xl bg-amber-950/90 border border-amber-400/50 text-amber-100 text-xs shadow-xl backdrop-blur flex items-center gap-2 max-w-[92%]">
-            <span class="leading-snug">영상이 검게 보입니다. <strong>렌즈 전환</strong>을 누르거나 다른 카메라 앱·탭을 닫아보세요.</span>
-            <button id="btn-banner-switch" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-[11px]">렌즈 전환</button>
-          </div>
-
-          <!-- Safe Margin Frame (shown when auto-detect is OFF or searching) -->
+          <!-- Safe Margin Frame -->
           <div id="safe-frame" class="safe-frame hidden">
             <span class="corner corner-tl"></span>
             <span class="corner corner-tr"></span>
@@ -377,7 +336,7 @@
             <span id="right-page-badge" class="absolute top-2 right-2.5 px-2 py-0.5 rounded-md bg-black/65 text-[11px] font-medium text-white/90 border border-white/15">R · 2쪽</span>
           </div>
 
-          <!-- Center Spine Vertical Guide Line -->
+          <!-- Center Spine Vertical Guide Line (bounded top/bottom so it never blocks floating buttons) -->
           <div id="guide-line" class="guide-line hidden" style="left: 50%;"></div>
           <div id="guide-hit" class="guide-hit hidden" style="left: 50%;" title="좌우로 드래그하여 제본선 위치 미세조정">
             <div class="guide-handle">
@@ -385,17 +344,38 @@
             </div>
           </div>
 
-          <!-- Top Floating Spine & Detection Status Pill -->
-          <div id="guide-pill" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-30 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] text-gray-200 flex items-center gap-2 whitespace-nowrap">
-            <span id="detect-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-            <span id="detect-status-text" class="text-emerald-300 font-medium">책 영역 감지 중</span>
-            <span class="text-white/25">|</span>
+          <!-- Top Floating Spine Readout Pill (z-40 above guide-hit) -->
+          <div id="guide-pill" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-40 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] text-gray-200 flex items-center gap-2 whitespace-nowrap">
             <span>제본선 <strong id="guide-pct" class="font-mono text-sky-300">50.0%</strong></span>
-            <button id="btn-reset-guide" type="button" class="text-gray-400 hover:text-white pl-1 border-l border-white/20" title="중앙(50%)으로 초기화">중앙</button>
+            <button id="btn-reset-guide" type="button" class="text-gray-400 hover:text-white pl-1.5 border-l border-white/20" title="중앙(50%)으로 초기화">중앙</button>
+          </div>
+
+          <!-- Compact Mobile Landscape Floating Quick Controls (z-40 above guide-hit so all buttons always tap cleanly) -->
+          <div id="landscape-floating-bar" class="hidden absolute bottom-2.5 left-2.5 z-40 items-center gap-1.5 flex-wrap max-w-[92%]">
+            <button id="btn-autosave-float" type="button" class="px-2.5 py-1.5 rounded-full bg-sky-600/85 backdrop-blur border border-sky-300/40 text-[11px] font-medium text-white flex items-center gap-1">
+              <i data-lucide="zap" class="w-3 h-3"></i>
+              <span id="autosave-label-float">즉시저장</span>
+            </button>
+            <button id="btn-order-float" type="button" class="px-2.5 py-1.5 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
+              <i data-lucide="arrow-left-right" class="w-3 h-3 text-sky-400"></i>
+              <span id="order-label-float">좌→우</span>
+            </button>
+            <button id="btn-fullscreen-float" type="button" class="px-2.5 py-1.5 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
+              <i data-lucide="maximize-2" class="w-3 h-3 text-sky-400"></i>
+              <span id="fullscreen-label-float">전체화면</span>
+            </button>
+            <button id="btn-switch-camera" type="button" title="다른 카메라 렌즈로 전환" class="px-2.5 py-1.5 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
+              <i data-lucide="switch-camera" class="w-3 h-3 text-sky-400"></i>
+              <span>렌즈 전환</span>
+            </button>
+            <button id="btn-restart-camera" type="button" title="카메라 다시 켜기" class="px-2.5 py-1.5 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3 text-sky-400"></i>
+              <span>재연결</span>
+            </button>
           </div>
 
           <!-- Shutter Flash Effect -->
-          <div id="shutter-flash" class="hidden pointer-events-none absolute inset-0 bg-white z-40"></div>
+          <div id="shutter-flash" class="hidden pointer-events-none absolute inset-0 bg-white z-50"></div>
         </div>
 
         <!-- Hidden File Input -->
@@ -455,10 +435,10 @@
           </button>
         </div>
 
-        <!-- Sample / Quick Edit Last (Desktop Landscape) -->
+        <!-- Sample Quick Toggle (Desktop Landscape) -->
         <div id="sample-side-wrap" class="hidden lg:flex flex-col gap-1.5 pt-2 border-t border-white/10">
           <button id="btn-sample-side" type="button" class="w-full px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-gray-300 transition flex items-center justify-center gap-1.5">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-300"></i>
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-300"></i>
             샘플 이미지 테스트
           </button>
         </div>
@@ -549,7 +529,7 @@
             <canvas id="review-source-canvas" class="max-w-full max-h-[38dvh] block w-auto h-auto"></canvas>
             <canvas id="review-quad-overlay" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
             <div id="review-guide-line" class="guide-line" style="left: 50%;"></div>
-            <div id="review-guide-hit" class="guide-hit" style="left: 50%;">
+            <div id="review-guide-hit" class="guide-hit" style="left: 50%; top: 0; bottom: 0;">
               <div class="guide-handle">
                 <i data-lucide="grip-vertical" class="w-4 h-4"></i>
               </div>
@@ -645,21 +625,13 @@
         videoDevices: [],
         activeDeviceIdx: -1,
         wasCameraActive: false,
-        blackFrameCount: 0,
         torchOn: false,
-        splitRatio: 0.5, // manual/current spine ratio 0.2 ~ 0.8
-        manualSpineOverride: false,
+        splitRatio: 0.5, // 0.2 ~ 0.8
         order: 'ltr', // 'ltr' | 'rtl'
         filter: 'enhance', // 'original' | 'enhance' | 'bw'
-        autoDetect: true, // real-time vFlat-style page quad detection
-        autoSave: true, // save immediately without review popup for rapid shooting
-        detectedQuad: null, // normalized [{x,y}, {x,y}, {x,y}, {x,y}] in source image space (TL, TR, BR, BL)
-        detectedSpine: 0.5,
-        detectConfidence: 0,
-        detectLoopId: null,
-        lastDetectTime: 0,
+        autoSave: true, // save immediately without popup for rapid shooting
         pages: [], // { id, dataUrl, mime, thumbUrl, filter, side, width, height }
-        lastSpread: null, // { canvas, quad, splitRatio, filter, pageIds: [id1, id2] }
+        lastSpread: null, // { canvas, quad, splitRatio, filter, pageIds }
         pendingCapture: null, // { canvas, quad, splitRatio, filter, replacePageIds }
         toastTimer: null
       };
@@ -668,7 +640,6 @@
 
       const videoEl = el('camera-video');
       const staticImgEl = el('static-preview');
-      const detectOverlayEl = el('detect-overlay');
       const placeholderEl = el('camera-placeholder');
       const statusMsgEl = el('camera-status-msg');
       const safeFrameEl = el('safe-frame');
@@ -691,10 +662,6 @@
       const reviewGuideHit = el('review-guide-hit');
       const reviewPctEl = el('review-pct');
       const cornerHandles = [el('corner-tl'), el('corner-tr'), el('corner-br'), el('corner-bl')];
-
-      // Offscreen analysis canvas for fast real-time book quad detection
-      const analyzeCanvas = document.createElement('canvas');
-      const analyzeCtx = analyzeCanvas.getContext('2d', { willReadFrequently: true });
 
       function refreshIcons() {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -719,31 +686,61 @@
         return raw.replace(/[^a-zA-Z0-9가-힣_-]/g, '_') || 'book';
       }
 
-      function updateModeBadges() {
-        el('detect-label-header').textContent = state.autoDetect ? '자동인식' : '수동가이드';
-        el('detect-label-float').textContent = state.autoDetect ? '자동인식 ON' : '자동인식 OFF';
-        el('btn-detect-header').className = state.autoDetect
-          ? 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-medium flex items-center gap-1 transition'
-          : 'px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/10 text-gray-300 text-xs font-medium flex items-center gap-1 transition';
-        el('btn-detect-float').className = state.autoDetect
-          ? 'px-2.5 py-1 rounded-full bg-emerald-600/80 backdrop-blur border border-emerald-300/40 text-[11px] font-medium text-white flex items-center gap-1'
-          : 'px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-300 flex items-center gap-1';
+      function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+      }
 
+      function updateFullscreenUI() {
+        const isFs = Boolean(getFullscreenElement());
+        el('fullscreen-label-float').textContent = isFs ? '화면복귀' : '전체화면';
+      }
+
+      async function toggleFullscreen() {
+        const root = document.documentElement;
+        const fsEl = getFullscreenElement();
+        try {
+          if (!fsEl) {
+            if (root.requestFullscreen) {
+              try {
+                await root.requestFullscreen({ navigationUI: 'hide' });
+              } catch (_) {
+                await root.requestFullscreen();
+              }
+            } else if (root.webkitRequestFullscreen) {
+              root.webkitRequestFullscreen();
+            } else if (root.msRequestFullscreen) {
+              root.msRequestFullscreen();
+            } else {
+              showToast('이 브라우저는 전체화면 API를 지원하지 않습니다.');
+              return;
+            }
+            updateFullscreenUI();
+            showToast('전체화면으로 전환했습니다.');
+          } else {
+            if (document.exitFullscreen) {
+              await document.exitFullscreen();
+            } else if (document.webkitExitFullscreen) {
+              document.webkitExitFullscreen();
+            } else if (document.msExitFullscreen) {
+              document.msExitFullscreen();
+            }
+            updateFullscreenUI();
+            showToast('전체화면을 해제했습니다.');
+          }
+        } catch (_) {
+          showToast('전체화면 전환이 차단되었습니다. 브라우저 메뉴에서 전체화면을 사용해 주세요.');
+        }
+      }
+
+      function updateModeBadges() {
         el('autosave-label-header').textContent = state.autoSave ? '즉시저장' : '검수저장';
         el('autosave-label-float').textContent = state.autoSave ? '즉시저장' : '검수저장';
         el('btn-autosave-header').className = state.autoSave
           ? 'px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-medium hidden md:flex items-center gap-1 transition'
           : 'px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/10 text-gray-300 text-xs font-medium hidden md:flex items-center gap-1 transition';
         el('btn-autosave-float').className = state.autoSave
-          ? 'px-2.5 py-1 rounded-full bg-sky-600/80 backdrop-blur border border-sky-300/40 text-[11px] font-medium text-white flex items-center gap-1'
-          : 'px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-300 flex items-center gap-1';
-
-        if (!state.autoDetect) {
-          el('detect-dot').className = 'w-2 h-2 rounded-full bg-gray-400 shrink-0';
-          el('detect-status-text').className = 'text-gray-300';
-          el('detect-status-text').textContent = '수동 모드';
-          clearDetectOverlay();
-        }
+          ? 'px-2.5 py-1.5 rounded-full bg-sky-600/85 backdrop-blur border border-sky-300/40 text-[11px] font-medium text-white flex items-center gap-1'
+          : 'px-2.5 py-1.5 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-300 flex items-center gap-1';
       }
 
       function updateOrderLabels() {
@@ -785,7 +782,7 @@
       }
 
       function showOverlays(visible) {
-        [safeFrameEl, guideLineEl, guideHitEl, guidePillEl, detectOverlayEl].forEach(node => {
+        [safeFrameEl, guideLineEl, guideHitEl, guidePillEl].forEach(node => {
           node.classList.toggle('hidden', !visible);
         });
         captureBtn.disabled = !visible;
@@ -803,27 +800,8 @@
           videoEl.srcObject = null;
         } catch (_) {}
         state.torchOn = false;
-        state.blackFrameCount = 0;
-        el('black-frame-banner').classList.add('hidden');
         torchBtn.disabled = true;
         torchBtn.classList.add('opacity-60');
-      }
-
-      async function toggleFullscreen() {
-        try {
-          if (!document.fullscreenElement) {
-            if (document.documentElement.requestFullscreen) {
-              await document.documentElement.requestFullscreen();
-              showToast('전체화면으로 전환했습니다.');
-            } else {
-              showToast('이 브라우저는 전체화면 모드를 지원하지 않습니다.');
-            }
-          } else {
-            await document.exitFullscreen();
-          }
-        } catch (_) {
-          showToast('전체화면 전환을 사용할 수 없습니다.');
-        }
       }
 
       async function ensureVideoPlaying() {
@@ -842,7 +820,6 @@
         try {
           const all = await navigator.mediaDevices.enumerateDevices();
           const cams = all.filter(d => d.kind === 'videoinput');
-          // Sort back/rear/environment cameras first (with camera2 0 usually primary wide lens)
           cams.sort((a, b) => {
             const la = (a.label || '').toLowerCase();
             const lb = (b.label || '').toLowerCase();
@@ -887,16 +864,12 @@
           return;
         }
         stopCamera();
-        // Brief pause on Android Camera2 HAL before re-opening a device
         await new Promise(r => setTimeout(r, 80));
         try {
           const stream = await requestCameraStream(preferredDeviceId);
           state.stream = stream;
           state.sourceMode = 'camera';
           state.wasCameraActive = true;
-          state.detectedQuad = null;
-          state.manualSpineOverride = false;
-          state.blackFrameCount = 0;
 
           const track = stream.getVideoTracks()[0];
           const activeId = track && track.getSettings ? track.getSettings().deviceId : null;
@@ -904,14 +877,6 @@
           if (activeId && cams.length > 0) {
             const idx = cams.findIndex(c => c.deviceId === activeId);
             if (idx !== -1) state.activeDeviceIdx = idx;
-          }
-
-          if (track) {
-            track.addEventListener('ended', () => {
-              if (!document.hidden && state.tab === 'camera' && state.sourceMode === 'camera') {
-                el('black-frame-banner').classList.remove('hidden');
-              }
-            });
           }
 
           videoEl.muted = true;
@@ -944,7 +909,6 @@
 
           showOverlays(true);
           applyPreviewFilterClass();
-          startDetectionLoop();
 
           const caps = track && track.getCapabilities ? track.getCapabilities() : {};
           if (caps && caps.torch) {
@@ -989,316 +953,7 @@
       }
 
       // ============================================================
-      // REAL-TIME BOOK SPREAD AUTO-DETECTION (Pure JS, ~5ms/frame)
-      // ============================================================
-      function getSourceDimensions() {
-        if (state.sourceMode === 'camera' && videoEl.videoWidth > 0) {
-          return { w: videoEl.videoWidth, h: videoEl.videoHeight, el: videoEl, fit: 'cover' };
-        }
-        if (state.sourceMode === 'image' && staticImgEl.naturalWidth > 0) {
-          return { w: staticImgEl.naturalWidth, h: staticImgEl.naturalHeight, el: staticImgEl, fit: 'contain' };
-        }
-        return null;
-      }
-
-      function sourceNormToStagePx(pt, srcW, srcH, fit, stageW, stageH) {
-        const sx = pt.x * srcW;
-        const sy = pt.y * srcH;
-        if (fit === 'cover') {
-          const scale = Math.max(stageW / srcW, stageH / srcH);
-          const offsetX = (srcW * scale - stageW) / 2;
-          const offsetY = (srcH * scale - stageH) / 2;
-          return { x: sx * scale - offsetX, y: sy * scale - offsetY };
-        } else {
-          const scale = Math.min(stageW / srcW, stageH / srcH);
-          const padX = (stageW - srcW * scale) / 2;
-          const padY = (stageH - srcH * scale) / 2;
-          return { x: sx * scale + padX, y: sy * scale + padY };
-        }
-      }
-
-      function detectBookQuadFromSource(srcEl, srcW, srcH) {
-        const aw = 180;
-        const ah = Math.max(60, Math.round((aw * srcH) / srcW));
-        if (analyzeCanvas.width !== aw || analyzeCanvas.height !== ah) {
-          analyzeCanvas.width = aw;
-          analyzeCanvas.height = ah;
-        }
-        analyzeCtx.drawImage(srcEl, 0, 0, aw, ah);
-        const data = analyzeCtx.getImageData(0, 0, aw, ah).data;
-        const n = aw * ah;
-        const score = new Uint8Array(n);
-        const hist = new Uint32Array(256);
-
-        // Paper score: high brightness, low color saturation (separates paper from dark desk & colorful objects)
-        let lumTotal = 0;
-        for (let i = 0; i < n; i++) {
-          const idx = i * 4;
-          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
-          const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
-          const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
-          const sat = maxC - minC;
-          const lum = (r * 77 + g * 150 + b * 29) >> 8;
-          lumTotal += lum;
-          let sc = lum - ((sat * 45) >> 7);
-          if (sc < 0) sc = 0;
-          if (sc > 255) sc = 255;
-          score[i] = sc;
-          hist[sc]++;
-        }
-        const avgLum = lumTotal / n;
-        if (state.sourceMode === 'camera') {
-          if (avgLum < 4) {
-            state.blackFrameCount++;
-            if (state.blackFrameCount >= 14) {
-              el('black-frame-banner').classList.remove('hidden');
-            }
-          } else {
-            state.blackFrameCount = 0;
-            el('black-frame-banner').classList.add('hidden');
-          }
-        }
-
-        // Otsu threshold to separate bright paper spread from darker background
-        let sum = 0;
-        for (let t = 0; t < 256; t++) sum += t * hist[t];
-        let sumB = 0, wB = 0, maxVar = -1, thresh = 128;
-        for (let t = 0; t < 256; t++) {
-          wB += hist[t];
-          if (wB === 0) continue;
-          const wF = n - wB;
-          if (wF === 0) break;
-          sumB += t * hist[t];
-          const mB = sumB / wB;
-          const mF = (sum - sumB) / wF;
-          const diff = mB - mF;
-          const between = wB * wF * diff * diff;
-          if (between > maxVar) {
-            maxVar = between;
-            thresh = t;
-          }
-        }
-        // Require minimum contrast between paper and background
-        if (maxVar < n * n * 18) return null;
-        const cut = Math.max(85, Math.min(215, thresh));
-
-        const mask = new Uint8Array(n);
-        for (let i = 0; i < n; i++) {
-          mask[i] = score[i] >= cut ? 1 : 0;
-        }
-
-        // Find largest connected component via BFS
-        const visited = new Uint8Array(n);
-        const queue = new Int32Array(n);
-        let bestCount = 0;
-        let bestPixels = null;
-
-        for (let i = 0; i < n; i++) {
-          if (!mask[i] || visited[i]) continue;
-          let head = 0, tail = 0;
-          queue[tail++] = i;
-          visited[i] = 1;
-          while (head < tail) {
-            const cur = queue[head++];
-            const x = cur % aw;
-            const y = (cur - x) / aw;
-            if (x > 0 && mask[cur - 1] && !visited[cur - 1]) { visited[cur - 1] = 1; queue[tail++] = cur - 1; }
-            if (x + 1 < aw && mask[cur + 1] && !visited[cur + 1]) { visited[cur + 1] = 1; queue[tail++] = cur + 1; }
-            if (y > 0 && mask[cur - aw] && !visited[cur - aw]) { visited[cur - aw] = 1; queue[tail++] = cur - aw; }
-            if (y + 1 < ah && mask[cur + aw] && !visited[cur + aw]) { visited[cur + aw] = 1; queue[tail++] = cur + aw; }
-          }
-          if (tail > bestCount) {
-            bestCount = tail;
-            bestPixels = queue.slice(0, tail);
-          }
-        }
-
-        const areaRatio = bestCount / n;
-        if (!bestPixels || areaRatio < 0.14 || areaRatio > 0.96) return null;
-
-        // Extract 4 extreme corners (TL, TR, BR, BL) using directional sums
-        let tlX = aw, tlY = ah, tlMin = Infinity;
-        let trX = 0, trY = ah, trMax = -Infinity;
-        let brX = 0, brY = 0, brMax = -Infinity;
-        let blX = aw, blY = 0, blMin = Infinity;
-
-        for (let k = 0; k < bestPixels.length; k++) {
-          const p = bestPixels[k];
-          const x = p % aw;
-          const y = (p - x) / aw;
-          const s1 = x + y;
-          const s2 = x - y;
-          if (s1 < tlMin) { tlMin = s1; tlX = x; tlY = y; }
-          if (s2 > trMax) { trMax = s2; trX = x; trY = y; }
-          if (s1 > brMax) { brMax = s1; brX = x; brY = y; }
-          if (s2 < blMin) { blMin = s2; blX = x; blY = y; }
-        }
-
-        const quad = [
-          { x: tlX / aw, y: tlY / ah },
-          { x: trX / aw, y: trY / ah },
-          { x: brX / aw, y: brY / ah },
-          { x: blX / aw, y: blY / ah }
-        ];
-
-        // Sanity check: quad must be wide enough and tall enough
-        const topW = Math.hypot(quad[1].x - quad[0].x, quad[1].y - quad[0].y);
-        const botW = Math.hypot(quad[2].x - quad[3].x, quad[2].y - quad[3].y);
-        const leftH = Math.hypot(quad[3].x - quad[0].x, quad[3].y - quad[0].y);
-        const rightH = Math.hypot(quad[2].x - quad[1].x, quad[2].y - quad[1].y);
-        if (Math.min(topW, botW) < 0.28 || Math.min(leftH, rightH) < 0.25) return null;
-
-        // Estimate center spine crease (darkest vertical valley between 38% and 62% of the quad width)
-        let bestSpine = 0.5;
-        let minLum = Infinity;
-        for (let s = 38; s <= 62; s++) {
-          const u = s / 100;
-          const topX = quad[0].x + (quad[1].x - quad[0].x) * u;
-          const topY = quad[0].y + (quad[1].y - quad[0].y) * u;
-          const botX = quad[3].x + (quad[2].x - quad[3].x) * u;
-          const botY = quad[3].y + (quad[2].y - quad[3].y) * u;
-          let colSum = 0;
-          const steps = 16;
-          for (let j = 2; j < steps - 2; j++) {
-            const v = j / steps;
-            const px = Math.max(0, Math.min(aw - 1, Math.round((topX + (botX - topX) * v) * aw)));
-            const py = Math.max(0, Math.min(ah - 1, Math.round((topY + (botY - topY) * v) * ah)));
-            colSum += score[py * aw + px];
-          }
-          if (colSum < minLum) {
-            minLum = colSum;
-            bestSpine = u;
-          }
-        }
-
-        return { quad, spine: bestSpine };
-      }
-
-      function clearDetectOverlay() {
-        const ctx = detectOverlayEl.getContext('2d');
-        ctx.clearRect(0, 0, detectOverlayEl.width, detectOverlayEl.height);
-      }
-
-      function drawDetectOverlay() {
-        const rect = stageEl.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = Math.max(1, Math.round(rect.width * dpr));
-        const h = Math.max(1, Math.round(rect.height * dpr));
-        if (detectOverlayEl.width !== w || detectOverlayEl.height !== h) {
-          detectOverlayEl.width = w;
-          detectOverlayEl.height = h;
-        }
-        const ctx = detectOverlayEl.getContext('2d');
-        ctx.clearRect(0, 0, w, h);
-
-        if (!state.autoDetect || !state.detectedQuad) return;
-        const src = getSourceDimensions();
-        if (!src) return;
-
-        const pts = state.detectedQuad.map(p => {
-          const sp = sourceNormToStagePx(p, src.w, src.h, src.fit, rect.width, rect.height);
-          return { x: sp.x * dpr, y: sp.y * dpr };
-        });
-
-        // Translucent mint fill (vFlat style)
-        ctx.save();
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        ctx.lineTo(pts[1].x, pts[1].y);
-        ctx.lineTo(pts[2].x, pts[2].y);
-        ctx.lineTo(pts[3].x, pts[3].y);
-        ctx.closePath();
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
-        ctx.fill();
-
-        // Crisp mint border
-        ctx.lineWidth = 3 * dpr;
-        ctx.strokeStyle = 'rgba(45, 212, 191, 0.95)';
-        ctx.lineJoin = 'round';
-        ctx.stroke();
-
-        // Dashed center spine line inside the detected quad
-        const u = state.manualSpineOverride ? state.splitRatio : state.detectedSpine;
-        const topMid = {
-          x: pts[0].x + (pts[1].x - pts[0].x) * u,
-          y: pts[0].y + (pts[1].y - pts[0].y) * u
-        };
-        const botMid = {
-          x: pts[3].x + (pts[2].x - pts[3].x) * u,
-          y: pts[3].y + (pts[2].y - pts[3].y) * u
-        };
-        ctx.beginPath();
-        ctx.setLineDash([10 * dpr, 7 * dpr]);
-        ctx.moveTo(topMid.x, topMid.y);
-        ctx.lineTo(botMid.x, botMid.y);
-        ctx.lineWidth = 2.5 * dpr;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Corner accent dots
-        ctx.fillStyle = '#2dd4bf';
-        pts.forEach(pt => {
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 4.5 * dpr, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        ctx.restore();
-      }
-
-      function stepDetection(now) {
-        state.detectLoopId = requestAnimationFrame(stepDetection);
-        if (state.tab !== 'camera' || !state.autoDetect || state.sourceMode === 'none') return;
-        if (!reviewModal.classList.contains('hidden')) return;
-        if (now - state.lastDetectTime < 110) return; // ~9fps for smooth low-CPU tracking
-        state.lastDetectTime = now;
-
-        const src = getSourceDimensions();
-        if (!src) return;
-        if (state.sourceMode === 'camera' && videoEl.readyState < 2) return;
-
-        const res = detectBookQuadFromSource(src.el, src.w, src.h);
-        if (res) {
-          state.detectConfidence = Math.min(5, state.detectConfidence + 1);
-          if (!state.detectedQuad) {
-            state.detectedQuad = res.quad;
-            state.detectedSpine = res.spine;
-          } else {
-            // Exponential moving average smoothing for jitter-free vFlat-like glide
-            const a = 0.28;
-            for (let i = 0; i < 4; i++) {
-              state.detectedQuad[i].x += (res.quad[i].x - state.detectedQuad[i].x) * a;
-              state.detectedQuad[i].y += (res.quad[i].y - state.detectedQuad[i].y) * a;
-            }
-            state.detectedSpine += (res.spine - state.detectedSpine) * 0.22;
-          }
-
-          el('detect-dot').className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
-          el('detect-status-text').className = 'text-emerald-300 font-medium';
-          el('detect-status-text').textContent = '페이지 인식됨';
-
-          if (!state.manualSpineOverride) {
-            guidePctEl.textContent = `${(state.detectedSpine * 100).toFixed(1)}%`;
-          }
-        } else {
-          state.detectConfidence = Math.max(0, state.detectConfidence - 1);
-          if (state.detectConfidence === 0) {
-            state.detectedQuad = null;
-            el('detect-dot').className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
-            el('detect-status-text').className = 'text-amber-300';
-            el('detect-status-text').textContent = '책 영역 찾는 중';
-          }
-        }
-        drawDetectOverlay();
-      }
-
-      function startDetectionLoop() {
-        if (state.detectLoopId) cancelAnimationFrame(state.detectLoopId);
-        state.detectLoopId = requestAnimationFrame(stepDetection);
-      }
-
-      // ============================================================
-      // 4-POINT PERSPECTIVE WARP (Exact Inverse Homography, Pure JS)
+      // 4-POINT PERSPECTIVE WARP (Used only on manual corner adjust)
       // ============================================================
       function solveLinear8(A, b) {
         const n = 8;
@@ -1340,9 +995,6 @@
       function warpQuadToSpreadCanvas(srcCanvas, normQuad, maxOutW = 2000) {
         const sw = srcCanvas.width;
         const sh = srcCanvas.height;
-        const srcPts = normQuad.map(p => ({ x: p.x * sw, y: p.y * sh }));
-
-        // If quad is essentially the full frame, skip warp for speed
         const isFull =
           Math.abs(normQuad[0].x) < 0.01 && Math.abs(normQuad[0].y) < 0.01 &&
           Math.abs(normQuad[1].x - 1) < 0.01 && Math.abs(normQuad[1].y) < 0.01 &&
@@ -1350,6 +1002,7 @@
           Math.abs(normQuad[3].x) < 0.01 && Math.abs(normQuad[3].y - 1) < 0.01;
         if (isFull) return srcCanvas;
 
+        const srcPts = normQuad.map(p => ({ x: p.x * sw, y: p.y * sh }));
         const wTop = Math.hypot(srcPts[1].x - srcPts[0].x, srcPts[1].y - srcPts[0].y);
         const wBot = Math.hypot(srcPts[2].x - srcPts[3].x, srcPts[2].y - srcPts[3].y);
         const hLeft = Math.hypot(srcPts[3].x - srcPts[0].x, srcPts[3].y - srcPts[0].y);
@@ -1395,7 +1048,6 @@
             const v = vx * invW;
             const ui = u | 0;
             const vi = v | 0;
-
             if (ui >= 0 && ui <= swMax && vi >= 0 && vi <= shMax) {
               const fu = u - ui;
               const fv = v - vi;
@@ -1407,7 +1059,6 @@
               const w10 = fu * (1 - fv);
               const w01 = (1 - fu) * fv;
               const w11 = fu * fv;
-
               dst[rowOffset]     = srcData[o00] * w00 + srcData[o10] * w10 + srcData[o01] * w01 + srcData[o11] * w11;
               dst[rowOffset + 1] = srcData[o00 + 1] * w00 + srcData[o10 + 1] * w10 + srcData[o01 + 1] * w01 + srcData[o11 + 1] * w11;
               dst[rowOffset + 2] = srcData[o00 + 2] * w00 + srcData[o10 + 2] * w10 + srcData[o01 + 2] * w01 + srcData[o11 + 2] * w11;
@@ -1433,51 +1084,44 @@
         c.height = h;
         const ctx = c.getContext('2d');
 
-        // Darker desk backdrop to showcase real-time auto-detection
         ctx.fillStyle = '#1e2430';
         ctx.fillRect(0, 0, w, h);
 
-        // Slight perspective/tilt book spread
-        ctx.save();
-        ctx.translate(w / 2, h / 2);
-        ctx.rotate(-0.028);
-        ctx.translate(-w / 2, -h / 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(96, 84, w - 180, h - 156);
 
-        ctx.fillStyle = 'rgba(0,0,0,0.5)';
-        ctx.fillRect(118, 94, w - 220, h - 170);
-
-        const leftGrad = ctx.createLinearGradient(120, 0, 800, 0);
+        const leftGrad = ctx.createLinearGradient(96, 0, 800, 0);
         leftGrad.addColorStop(0, '#f3efe4');
         leftGrad.addColorStop(0.86, '#f6f2e9');
         leftGrad.addColorStop(1, '#c4beb0');
         ctx.fillStyle = leftGrad;
-        ctx.fillRect(120, 96, 680, h - 192);
+        ctx.fillRect(96, 78, 704, h - 156);
 
-        const rightGrad = ctx.createLinearGradient(800, 0, 1480, 0);
+        const rightGrad = ctx.createLinearGradient(800, 0, 1504, 0);
         rightGrad.addColorStop(0, '#bdb7a9');
         rightGrad.addColorStop(0.14, '#f6f2e9');
         rightGrad.addColorStop(1, '#f3efe4');
         ctx.fillStyle = rightGrad;
-        ctx.fillRect(800, 96, 680, h - 192);
+        ctx.fillRect(800, 78, 704, h - 156);
 
         const spineX = 804;
         const spineGrad = ctx.createLinearGradient(spineX - 24, 0, spineX + 24, 0);
         spineGrad.addColorStop(0, 'rgba(0,0,0,0)');
-        spineGrad.addColorStop(0.5, 'rgba(0,0,0,0.42)');
+        spineGrad.addColorStop(0.5, 'rgba(0,0,0,0.4)');
         spineGrad.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = spineGrad;
-        ctx.fillRect(spineX - 24, 96, 48, h - 192);
+        ctx.fillRect(spineX - 24, 78, 48, h - 156);
 
         function drawPageContent(startX, pageNum, title, lines) {
           ctx.fillStyle = '#64748b';
           ctx.font = '600 19px sans-serif';
-          ctx.fillText('AUTO PAGE DETECTION DEMO', startX, 158);
+          ctx.fillText('LIGHTWEIGHT BOOK SCANNER', startX, 146);
           ctx.fillStyle = '#1e293b';
           ctx.font = '700 32px sans-serif';
-          ctx.fillText(title, startX, 232);
+          ctx.fillText(title, startX, 224);
           ctx.fillStyle = '#334155';
           ctx.font = '400 21px sans-serif';
-          let y = 290;
+          let y = 286;
           lines.forEach(line => {
             ctx.fillText(line, startX, y);
             y += 38;
@@ -1487,44 +1131,39 @@
           ctx.strokeStyle = '#94a3b8';
           ctx.lineWidth = 2;
           ctx.strokeRect(startX, y + 14, 490, 165);
-          ctx.fillStyle = '#10b981';
-          ctx.fillRect(startX + 34, y + 52, 180, 88);
           ctx.fillStyle = '#0ea5e9';
+          ctx.fillRect(startX + 34, y + 52, 180, 88);
+          ctx.fillStyle = '#38bdf8';
           ctx.fillRect(startX + 276, y + 52, 180, 88);
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = '#0f172a';
           ctx.font = '600 18px sans-serif';
           ctx.fillText('LEFT PAGE', startX + 76, y + 102);
           ctx.fillText('RIGHT PAGE', startX + 312, y + 102);
           ctx.fillStyle = '#475569';
           ctx.font = '600 19px monospace';
-          ctx.fillText(String(pageNum), startX + 230, h - 134);
+          ctx.fillText(String(pageNum), startX + 230, h - 122);
         }
 
-        drawPageContent(174, 12, '1장. 페이지 자동 인식', [
-          '책이 약간 기울어져 있어도 실시간으로',
-          '민트색 테두리가 종이 영역을 감지합니다.',
-          '셔터를 누르면 4개 모서리를 기준으로',
-          '기울기를 반듯하게 편 뒤 좌우로 나눕니다.',
-          '확인 창 없이 바로 다음 페이지를 찍어',
-          '빠르게 연속 스캔할 수 있습니다.'
+        drawPageContent(156, 12, '1장. 가볍고 빠른 연속 촬영', [
+          '불필요한 실시간 영상 분석 부하를 없애고',
+          '중앙 제본선 가이드에 맞춰 즉시 분할합니다.',
+          '셔터를 누르면 확인 창 없이 바로 저장되어',
+          '페이지를 넘기며 빠르게 스캔할 수 있습니다.',
+          '모든 처리는 기기 안에서 안전하게 동작합니다.'
         ]);
 
-        drawPageContent(860, 13, '2장. 즉시 저장과 PDF 변환', [
-          '저장된 페이지는 우측 하단 썸네일에',
-          '즉시 누적되며, 보관함에서 순서를 바꾸거나',
-          '직전 촬영본의 모서리를 다시 다듬을 수',
-          '있습니다. 모든 스캔이 끝나면 ZIP 또는',
-          '한 권의 PDF 파일로 바로 저장해 보세요.'
+        drawPageContent(860, 13, '2장. PDF와 ZIP 내보내기', [
+          '보관함에서 스캔된 페이지를 확인하고',
+          '필요할 때만 직전 보정으로 4모서리를 다듬을',
+          '수 있습니다. 완료된 페이지는 개별 이미지,',
+          'ZIP 압축, 또는 한 권의 PDF로 저장하세요.'
         ]);
-        ctx.restore();
         return c;
       }
 
       function loadImageFromCanvas(canvas) {
         stopCamera();
         state.sourceMode = 'image';
-        state.detectedQuad = null;
-        state.manualSpineOverride = false;
         videoEl.classList.add('hidden');
         staticImgEl.src = canvas.toDataURL('image/jpeg', 0.94);
         staticImgEl.classList.remove('hidden');
@@ -1532,9 +1171,6 @@
         showOverlays(true);
         applyPreviewFilterClass();
         updateGuideUI(0.5);
-        staticImgEl.onload = () => {
-          startDetectionLoop();
-        };
         showToast('샘플 책 로드 완료 — 셔터를 누르면 즉시 분할 저장됩니다.');
       }
 
@@ -1546,8 +1182,6 @@
           img.onload = () => {
             stopCamera();
             state.sourceMode = 'image';
-            state.detectedQuad = null;
-            state.manualSpineOverride = false;
             videoEl.classList.add('hidden');
             staticImgEl.src = ev.target.result;
             staticImgEl.classList.remove('hidden');
@@ -1555,7 +1189,6 @@
             showOverlays(true);
             applyPreviewFilterClass();
             updateGuideUI(0.5);
-            startDetectionLoop();
             showToast('사진을 불러왔습니다. 셔터 버튼을 눌러 바로 분할하세요.');
           };
           img.onerror = () => showToast('이미지를 읽지 못했습니다.');
@@ -1705,7 +1338,6 @@
           return;
         }
 
-        // Shutter flash feedback
         flashEl.classList.remove('hidden');
         flashEl.classList.remove('flash-overlay');
         void flashEl.offsetWidth;
@@ -1717,21 +1349,14 @@
           { x: 1, y: 1 },
           { x: 0, y: 1 }
         ];
-        const useQuad = (state.autoDetect && state.detectedQuad)
-          ? state.detectedQuad.map(p => ({ x: p.x, y: p.y }))
-          : fullQuad;
-
-        const useSplit = (state.autoDetect && state.detectedQuad && !state.manualSpineOverride)
-          ? state.detectedSpine
-          : computeSourceSplitRatio();
+        const useSplit = computeSourceSplitRatio();
 
         if (state.autoSave) {
-          // Instant save without blocking dialog: user can immediately flip & shoot next page
           const startNum = state.pages.length + 1;
-          commitSpreadToPages(c, useQuad, Math.max(0.2, Math.min(0.8, useSplit)), state.filter);
+          commitSpreadToPages(c, fullQuad, Math.max(0.2, Math.min(0.8, useSplit)), state.filter);
           showToast(`${startNum}·${startNum + 1}쪽 저장 완료 — 바로 다음 페이지를 촬영하세요`);
         } else {
-          openReviewModal(c, useQuad, useSplit, state.filter, null);
+          openReviewModal(c, fullQuad, useSplit, state.filter, null);
         }
       }
 
@@ -1760,13 +1385,11 @@
           y: oy + p.y * cRect.height
         }));
 
-        // Update 4 draggable corner handle positions
         pts.forEach((pt, idx) => {
           cornerHandles[idx].style.left = `${pt.x}px`;
           cornerHandles[idx].style.top = `${pt.y}px`;
         });
 
-        // Draw mint polygon + center dashed spine
         const ctx = reviewQuadOverlay.getContext('2d');
         ctx.clearRect(0, 0, rw, rh);
         ctx.save();
@@ -1795,7 +1418,6 @@
 
         drawReviewQuadAndHandles();
 
-        // Fast preview warp (max 900px wide for instant dragging feedback)
         const previewSpread = warpQuadToSpreadCanvas(canvas, quad, 900);
         const splitX = Math.round(previewSpread.width * splitRatio);
         const leftC = buildSplitCanvas(previewSpread, 0, splitX, filter);
@@ -2034,7 +1656,6 @@
       let draggingLive = false;
       guideHitEl.addEventListener('pointerdown', (e) => {
         draggingLive = true;
-        state.manualSpineOverride = true;
         guideHitEl.setPointerCapture(e.pointerId);
         e.preventDefault();
       });
@@ -2043,7 +1664,6 @@
         const rect = stageEl.getBoundingClientRect();
         const ratio = (e.clientX - rect.left) / rect.width;
         updateGuideUI(ratio);
-        drawDetectOverlay();
       });
       guideHitEl.addEventListener('pointerup', () => { draggingLive = false; });
       guideHitEl.addEventListener('pointercancel', () => { draggingLive = false; });
@@ -2137,13 +1757,6 @@
         showToast(`저장 순서: ${state.order === 'ltr' ? '좌→우 (일반 서적)' : '우→좌 (종서·만화)'}`);
       }
 
-      function toggleAutoDetect() {
-        state.autoDetect = !state.autoDetect;
-        if (!state.autoDetect) state.detectedQuad = null;
-        updateModeBadges();
-        showToast(state.autoDetect ? '페이지 자동 인식 켜짐' : '수동 가이드 모드로 전환');
-      }
-
       function toggleAutoSave() {
         state.autoSave = !state.autoSave;
         updateModeBadges();
@@ -2156,7 +1769,7 @@
       el('btn-open-gallery').addEventListener('click', () => switchTab('gallery'));
       el('btn-go-camera').addEventListener('click', () => switchTab('camera'));
 
-      el('btn-start-camera').addEventListener('click', startCamera);
+      el('btn-start-camera').addEventListener('click', () => startCamera());
       el('btn-load-sample').addEventListener('click', () => loadImageFromCanvas(generateSampleBookSpread()));
       el('btn-sample-side').addEventListener('click', () => loadImageFromCanvas(generateSampleBookSpread()));
       el('file-upload').addEventListener('change', (e) => {
@@ -2165,15 +1778,9 @@
         e.target.value = '';
       });
 
-      el('btn-reset-guide').addEventListener('click', () => {
-        state.manualSpineOverride = false;
-        updateGuideUI(0.5);
-        drawDetectOverlay();
-      });
+      el('btn-reset-guide').addEventListener('click', () => updateGuideUI(0.5));
       el('btn-capture').addEventListener('click', captureCurrentSource);
 
-      el('btn-detect-header').addEventListener('click', toggleAutoDetect);
-      el('btn-detect-float').addEventListener('click', toggleAutoDetect);
       el('btn-autosave-header').addEventListener('click', toggleAutoSave);
       el('btn-autosave-float').addEventListener('click', toggleAutoSave);
 
@@ -2187,7 +1794,6 @@
       el('btn-fullscreen-header').addEventListener('click', toggleFullscreen);
       el('btn-fullscreen-float').addEventListener('click', toggleFullscreen);
       el('btn-switch-camera').addEventListener('click', switchCameraLens);
-      el('btn-banner-switch').addEventListener('click', switchCameraLens);
       el('btn-restart-camera').addEventListener('click', () => startCamera());
       el('btn-lock-landscape').addEventListener('click', () => tryLandscapeLock(false));
       el('btn-dismiss-portrait').addEventListener('click', () => {
@@ -2195,6 +1801,11 @@
       });
 
       document.addEventListener('fullscreenchange', () => {
+        updateFullscreenUI();
+        setTimeout(ensureVideoPlaying, 150);
+      });
+      document.addEventListener('webkitfullscreenchange', () => {
+        updateFullscreenUI();
         setTimeout(ensureVideoPlaying, 150);
       });
       document.addEventListener('visibilitychange', () => {
@@ -2301,6 +1912,7 @@
       // Init
       refreshIcons();
       updateModeBadges();
+      updateFullscreenUI();
       updateOrderLabels();
       applyPreviewFilterClass();
       updateGuideUI(0.5);
