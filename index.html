@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -19,10 +20,15 @@
       margin: 0;
       padding: 0;
       height: 100%;
+      height: 100dvh;
       background: #090b10;
       color: #f3f4f6;
       font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-      overflow-x: hidden;
+      overflow: hidden;
+    }
+    .app-shell {
+      height: 100vh;
+      height: 100dvh;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -69,27 +75,28 @@
       pointer-events: none;
     }
     .shutter-ring {
-      width: 72px;
-      height: 72px;
+      width: 68px;
+      height: 68px;
       border-radius: 9999px;
       border: 4px solid rgba(255, 255, 255, 0.92);
       display: flex;
       align-items: center;
       justify-content: center;
       transition: transform 0.12s ease;
+      flex-shrink: 0;
     }
     .shutter-ring:active {
       transform: scale(0.92);
     }
     .shutter-inner {
-      width: 56px;
-      height: 56px;
+      width: 52px;
+      height: 52px;
       border-radius: 9999px;
       background: #ffffff;
     }
     .safe-frame {
       position: absolute;
-      inset: 6% 4%;
+      inset: 4% 3%;
       border: 1px dashed rgba(255, 255, 255, 0.35);
       border-radius: 10px;
       pointer-events: none;
@@ -119,17 +126,100 @@
     .flash-overlay {
       animation: flashAnim 0.28s ease-out forwards;
     }
+
+    /* Portrait hint on small phones */
     @media (orientation: portrait) and (max-width: 767px) {
       #portrait-hint {
         display: flex !important;
       }
     }
+
+    /* Landscape layout: always put camera controls on the right side rail so camera height is maximized */
+    @media (orientation: landscape) {
+      #view-camera {
+        flex-direction: row !important;
+      }
+      #camera-controls {
+        width: 11.5rem;
+        border-top: 0 !important;
+        border-left: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 0.65rem !important;
+      }
+      #filter-grid {
+        grid-template-columns: 1fr !important;
+      }
+      #shutter-cluster {
+        flex-direction: column !important;
+        justify-content: center !important;
+      }
+    }
+
+    /* Compact mobile landscape (e.g. phone held sideways): maximize camera viewport to 100% height */
+    @media (orientation: landscape) and (max-height: 620px) {
+      body[data-tab="camera"] #app-header {
+        display: none !important;
+      }
+      body[data-tab="camera"] #portrait-hint {
+        display: none !important;
+      }
+      #camera-controls {
+        width: 5.5rem !important;
+        padding: 0.45rem 0.35rem !important;
+        gap: 0.35rem !important;
+        justify-content: space-between !important;
+      }
+      #filter-panel-full {
+        display: none !important;
+      }
+      #filter-cycle-wrap {
+        display: flex !important;
+      }
+      #sample-side-wrap {
+        display: none !important;
+      }
+      #landscape-floating-bar {
+        display: flex !important;
+      }
+      .shutter-ring {
+        width: 58px;
+        height: 58px;
+        border-width: 3px;
+      }
+      .shutter-inner {
+        width: 44px;
+        height: 44px;
+      }
+      #side-gallery-text {
+        display: none !important;
+      }
+      #btn-open-gallery {
+        padding: 0.25rem !important;
+        justify-content: center !important;
+        width: auto !important;
+      }
+      #util-row {
+        gap: 0.25rem !important;
+      }
+      #util-row > * {
+        width: 2.15rem !important;
+        height: 2.15rem !important;
+      }
+      .safe-frame {
+        inset: 3% 2%;
+      }
+      #camera-placeholder {
+        padding: 1rem !important;
+      }
+      #camera-placeholder .placeholder-icon {
+        display: none !important;
+      }
+    }
   </style>
 </head>
-<body class="h-screen w-screen overflow-hidden bg-[#090b10] text-gray-100 flex flex-col">
+<body data-tab="camera" class="app-shell w-screen overflow-hidden bg-[#090b10] text-gray-100 flex flex-col">
 
   <!-- Top Header -->
-  <header class="shrink-0 h-14 px-3 sm:px-5 bg-[#0f131c]/95 border-b border-white/10 flex items-center justify-between gap-2 z-40">
+  <header id="app-header" class="shrink-0 h-13 sm:h-14 px-3 sm:px-5 py-2 bg-[#0f131c]/95 border-b border-white/10 flex items-center justify-between gap-2 z-40">
     <div class="flex items-center gap-2.5 min-w-0">
       <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 shrink-0">
         <i data-lucide="book-open" class="w-4 h-4"></i>
@@ -159,6 +249,9 @@
         <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-sky-400"></i>
         <span id="order-label">좌→우</span>
       </button>
+      <button id="btn-fullscreen-header" type="button" title="전체화면 전환" class="p-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-gray-200 transition flex items-center justify-center" aria-label="전체화면 전환">
+        <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+      </button>
       <button id="btn-lock-landscape" type="button" title="가로모드 고정 시도" class="p-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-gray-200 transition hidden sm:flex" aria-label="가로모드 고정">
         <i data-lucide="smartphone" class="w-3.5 h-3.5 -rotate-90"></i>
       </button>
@@ -169,7 +262,7 @@
   <div id="portrait-hint" class="hidden shrink-0 px-3 py-2 bg-amber-500/15 border-b border-amber-400/30 text-amber-200 text-xs items-center justify-between gap-2 z-30">
     <div class="flex items-center gap-2 min-w-0">
       <i data-lucide="rotate-cw" class="w-4 h-4 shrink-0 text-amber-300"></i>
-      <span class="truncate">화면을 <strong>가로모드</strong>로 돌리면 펼쳐진 책이 더 넓게 찍힙니다.</span>
+      <span class="truncate">화면을 <strong>가로모드</strong>로 돌리면 촬영 화면이 최대 크기로 펼쳐집니다.</span>
     </div>
     <button id="btn-dismiss-portrait" type="button" class="text-amber-300 hover:text-white text-[11px] font-medium shrink-0 px-1.5 py-0.5">닫기</button>
   </div>
@@ -178,7 +271,7 @@
   <main class="relative flex-1 min-h-0 flex overflow-hidden">
 
     <!-- VIEW 1: CAMERA / CAPTURE -->
-    <section id="view-camera" class="flex-1 min-h-0 flex flex-col lg:flex-row relative">
+    <section id="view-camera" class="flex-1 min-h-0 flex flex-col relative">
 
       <!-- Camera Viewport Area -->
       <div class="relative flex-1 min-h-0 bg-black flex items-center justify-center overflow-hidden">
@@ -190,22 +283,22 @@
           <img id="static-preview" alt="미리보기 책 이미지" class="w-full h-full object-contain hidden bg-black" />
 
           <!-- Fallback / Empty Camera State -->
-          <div id="camera-placeholder" class="max-w-md w-full mx-4 p-6 rounded-2xl bg-[#131824] border border-white/10 text-center space-y-4 shadow-2xl">
-            <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
+          <div id="camera-placeholder" class="max-w-md w-full mx-4 p-6 rounded-2xl bg-[#131824] border border-white/10 text-center space-y-3 shadow-2xl">
+            <div class="placeholder-icon w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
               <i data-lucide="camera" class="w-7 h-7"></i>
             </div>
             <div>
               <h2 class="text-base font-semibold text-white">책 촬영 카메라 시작</h2>
-              <p id="camera-status-msg" class="text-xs text-gray-400 mt-1.5 leading-relaxed">
-                후면 카메라로 펼쳐진 책을 촬영하거나,<br/>기기 사진 업로드 또는 샘플 책 이미지로 바로 테스트할 수 있습니다.
+              <p id="camera-status-msg" class="text-xs text-gray-400 mt-1 leading-relaxed">
+                후면 카메라로 펼쳐진 책을 촬영하거나,<br/>기기 사진 업로드·샘플 책 이미지로 바로 테스트할 수 있습니다.
               </p>
             </div>
             <div class="flex flex-col sm:flex-row gap-2 justify-center">
-              <button id="btn-start-camera" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-medium transition flex items-center justify-center gap-2">
+              <button id="btn-start-camera" type="button" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-medium transition flex items-center justify-center gap-2">
                 <i data-lucide="video" class="w-4 h-4"></i>
                 카메라 켜기
               </button>
-              <button id="btn-load-sample" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-sm font-medium transition flex items-center justify-center gap-2">
+              <button id="btn-load-sample" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-sm font-medium transition flex items-center justify-center gap-2">
                 <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i>
                 샘플 책 불러오기
               </button>
@@ -218,14 +311,26 @@
             </div>
           </div>
 
+          <!-- Compact Mobile Landscape Floating Quick Controls (visible only when header hides in mobile landscape) -->
+          <div id="landscape-floating-bar" class="hidden absolute bottom-2.5 left-3 z-30 items-center gap-1.5">
+            <button id="btn-order-float" type="button" class="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
+              <i data-lucide="arrow-left-right" class="w-3 h-3 text-sky-400"></i>
+              <span id="order-label-float">좌→우</span>
+            </button>
+            <button id="btn-fullscreen-float" type="button" class="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
+              <i data-lucide="maximize-2" class="w-3 h-3 text-sky-400"></i>
+              <span>전체화면</span>
+            </button>
+          </div>
+
           <!-- Safe Margin Frame -->
           <div id="safe-frame" class="safe-frame hidden">
             <span class="corner corner-tl"></span>
             <span class="corner corner-tr"></span>
             <span class="corner corner-bl"></span>
             <span class="corner corner-br"></span>
-            <span id="left-page-badge" class="absolute top-2.5 left-3 px-2 py-0.5 rounded-md bg-black/60 text-[11px] font-medium text-white/90 border border-white/15">L · 1페이지</span>
-            <span id="right-page-badge" class="absolute top-2.5 right-3 px-2 py-0.5 rounded-md bg-black/60 text-[11px] font-medium text-white/90 border border-white/15">R · 2페이지</span>
+            <span id="left-page-badge" class="absolute top-2 left-2.5 px-2 py-0.5 rounded-md bg-black/60 text-[11px] font-medium text-white/90 border border-white/15">L · 1쪽</span>
+            <span id="right-page-badge" class="absolute top-2 right-2.5 px-2 py-0.5 rounded-md bg-black/60 text-[11px] font-medium text-white/90 border border-white/15">R · 2쪽</span>
           </div>
 
           <!-- Center Spine Vertical Guide Line -->
@@ -237,7 +342,7 @@
           </div>
 
           <!-- Top Floating Spine Readout Pill -->
-          <div id="guide-pill" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] text-gray-200 flex items-center gap-2">
+          <div id="guide-pill" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-30 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] text-gray-200 flex items-center gap-2">
             <span>제본선</span>
             <span id="guide-pct" class="font-mono font-semibold text-sky-300">50.0%</span>
             <button id="btn-reset-guide" type="button" class="text-gray-400 hover:text-white pl-1 border-l border-white/20" title="중앙(50%)으로 초기화">중앙</button>
@@ -251,25 +356,33 @@
         <input id="file-upload" type="file" accept="image/*" class="hidden" />
       </div>
 
-      <!-- Bottom/Side Camera Control Bar -->
-      <aside class="shrink-0 bg-[#0f131c] border-t lg:border-t-0 lg:border-l border-white/10 px-3 py-3 lg:w-52 flex flex-col justify-between gap-3 z-30">
-        <!-- Filter Presets -->
-        <div class="space-y-1.5">
+      <!-- Bottom / Right Camera Control Bar -->
+      <aside id="camera-controls" class="shrink-0 bg-[#0f131c] border-t border-white/10 px-3 py-2.5 flex flex-col justify-between gap-2.5 z-30">
+        <!-- Full Filter Presets (Portrait & Desktop) -->
+        <div id="filter-panel-full" class="space-y-1.5">
           <div class="flex items-center justify-between">
             <span class="text-[11px] font-medium text-gray-400">필터 프리셋</span>
             <span id="active-filter-name" class="text-[11px] text-sky-400">선명화</span>
           </div>
-          <div class="grid grid-cols-3 lg:grid-cols-1 gap-1.5">
-            <button type="button" data-filter="original" class="filter-btn px-2.5 py-2 rounded-lg text-xs font-medium border border-white/10 bg-white/5 text-gray-300 hover:text-white transition text-center lg:text-left">원본</button>
-            <button type="button" data-filter="enhance" class="filter-btn px-2.5 py-2 rounded-lg text-xs font-medium border border-sky-400 bg-sky-500/20 text-sky-200 transition text-center lg:text-left">선명화</button>
-            <button type="button" data-filter="bw" class="filter-btn px-2.5 py-2 rounded-lg text-xs font-medium border border-white/10 bg-white/5 text-gray-300 hover:text-white transition text-center lg:text-left">흑백 문서</button>
+          <div id="filter-grid" class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-filter="original" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/5 text-gray-300 hover:text-white transition text-center">원본</button>
+            <button type="button" data-filter="enhance" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-medium border border-sky-400 bg-sky-500/20 text-sky-200 transition text-center">선명화</button>
+            <button type="button" data-filter="bw" class="filter-btn px-2 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/5 text-gray-300 hover:text-white transition text-center">흑백 문서</button>
           </div>
         </div>
 
+        <!-- Compact Filter Cycle Button (Mobile Landscape Only) -->
+        <div id="filter-cycle-wrap" class="hidden flex-col items-center">
+          <button id="btn-cycle-filter" type="button" title="필터 전환" class="w-full py-1.5 px-1 rounded-lg bg-sky-500/20 border border-sky-400/60 text-sky-200 text-[10px] font-medium flex flex-col items-center gap-0.5 leading-tight">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span id="compact-filter-label">선명화</span>
+          </button>
+        </div>
+
         <!-- Shutter + Utility Buttons -->
-        <div class="flex lg:flex-col items-center justify-between lg:justify-center gap-3">
+        <div id="shutter-cluster" class="flex items-center justify-between gap-2.5">
           <!-- Upload / Torch -->
-          <div class="flex lg:w-full items-center justify-around gap-2">
+          <div id="util-row" class="flex items-center justify-center gap-2">
             <label for="file-upload" title="사진 업로드" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center text-gray-200 cursor-pointer transition">
               <i data-lucide="image-plus" class="w-4 h-4"></i>
             </label>
@@ -283,20 +396,21 @@
             <span class="shutter-inner"></span>
           </button>
 
-          <!-- Last Thumbnail Shortcut -->
-          <button id="btn-open-gallery" type="button" class="flex items-center gap-2 lg:w-full px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
+          <!-- Last Thumbnail / Gallery Shortcut -->
+          <button id="btn-open-gallery" type="button" class="relative flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
             <div id="last-thumb" class="w-9 h-9 rounded-lg bg-black/60 border border-white/15 overflow-hidden flex items-center justify-center text-gray-500 shrink-0">
               <i data-lucide="file-image" class="w-4 h-4"></i>
             </div>
-            <div class="text-left min-w-0 hidden sm:block">
+            <span id="thumb-badge" class="absolute -top-1.5 -right-1.5 px-1.5 py-0.5 rounded-full bg-sky-500 text-[10px] font-bold text-white min-w-[18px] text-center shadow">0</span>
+            <div id="side-gallery-text" class="text-left min-w-0 hidden sm:block">
               <div class="text-[11px] font-medium text-white truncate">누적 <span id="side-count">0</span>쪽</div>
               <div class="text-[10px] text-gray-400">보관함 보기</div>
             </div>
           </button>
         </div>
 
-        <!-- Sample / Stop quick toggle -->
-        <div class="hidden lg:flex flex-col gap-1.5 pt-2 border-t border-white/10">
+        <!-- Sample Quick Toggle (Desktop Landscape) -->
+        <div id="sample-side-wrap" class="hidden lg:flex flex-col gap-1.5 pt-2 border-t border-white/10">
           <button id="btn-sample-side" type="button" class="w-full px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-gray-300 transition flex items-center justify-center gap-1.5">
             <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-300"></i>
             샘플 이미지 테스트
@@ -308,33 +422,37 @@
     <!-- VIEW 2: GALLERY & EXPORT -->
     <section id="view-gallery" class="hidden flex-1 min-h-0 flex-col bg-[#090b10]">
       <!-- Gallery Toolbar -->
-      <div class="shrink-0 px-4 py-3 bg-[#0f131c] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2.5">
+      <div class="shrink-0 px-3 sm:px-4 py-2.5 bg-[#0f131c] border-b border-white/10 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
           <h2 class="text-sm font-semibold text-white">스캔 보관함 <span id="gallery-total" class="text-sky-400 font-mono">0</span>페이지</h2>
           <div class="flex items-center gap-1.5 bg-black/40 border border-white/10 rounded-lg px-2 py-1">
             <label for="file-prefix" class="text-[11px] text-gray-400">파일명</label>
             <input id="file-prefix" type="text" value="book" maxlength="24" class="bg-transparent text-xs text-white font-mono w-20 outline-none" />
           </div>
-          <select id="export-format" class="bg-black/40 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-gray-200 outline-none">
+          <select id="export-format" class="bg-black/40 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-gray-200 outline-none" title="개별·ZIP 이미지 포맷">
             <option value="image/jpeg">JPG (고화질)</option>
             <option value="image/png">PNG (무손실)</option>
           </select>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button id="btn-clear-all" type="button" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-400/40 text-xs text-gray-300 hover:text-red-200 transition disabled:opacity-40" disabled>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-clear-all" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-400/40 text-xs text-gray-300 hover:text-red-200 transition disabled:opacity-40" disabled>
             전체 삭제
           </button>
-          <button id="btn-download-zip" type="button" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-medium transition flex items-center gap-1.5 disabled:opacity-40" disabled>
-            <i data-lucide="archive" class="w-3.5 h-3.5"></i>
-            <span id="zip-btn-label">ZIP 일괄 저장</span>
+          <button id="btn-download-zip" type="button" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium transition flex items-center gap-1.5 disabled:opacity-40" disabled>
+            <i data-lucide="archive" class="w-3.5 h-3.5 text-sky-300"></i>
+            <span id="zip-btn-label">ZIP 저장</span>
+          </button>
+          <button id="btn-download-pdf" type="button" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-semibold transition flex items-center gap-1.5 disabled:opacity-40" disabled>
+            <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+            <span id="pdf-btn-label">PDF 저장</span>
           </button>
         </div>
       </div>
 
       <!-- Gallery Grid -->
-      <div class="flex-1 overflow-y-auto p-4">
-        <div id="gallery-empty" class="h-full min-h-[260px] flex flex-col items-center justify-center text-center text-gray-400 gap-3">
+      <div class="flex-1 overflow-y-auto p-3 sm:p-4">
+        <div id="gallery-empty" class="h-full min-h-[220px] flex flex-col items-center justify-center text-center text-gray-400 gap-3">
           <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
             <i data-lucide="book-dashed" class="w-6 h-6 text-gray-500"></i>
           </div>
@@ -353,13 +471,13 @@
   </main>
 
   <!-- MODAL: CAPTURE REVIEW & RE-SPLIT -->
-  <div id="review-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
-    <div class="w-full max-w-4xl max-h-[94vh] bg-[#111622] border border-white/15 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+  <div id="review-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+    <div class="w-full max-w-4xl max-h-[96dvh] bg-[#111622] border border-white/15 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
       <!-- Modal Header -->
-      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+      <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
         <div>
           <h3 class="text-sm font-semibold text-white">분할 검수 및 미세조정</h3>
-          <p class="text-[11px] text-gray-400">원본 위 파란 선을 드래그하면 아래 좌·우 페이지가 즉시 재분할됩니다.</p>
+          <p class="text-[11px] text-gray-400 hidden sm:block">원본 위 파란 선을 드래그하면 아래 좌·우 페이지가 즉시 재분할됩니다.</p>
         </div>
         <button id="btn-review-close" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition" aria-label="닫기">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -367,15 +485,15 @@
       </div>
 
       <!-- Modal Body -->
-      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+      <div class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
         <!-- Source Image with Adjustable Split Line -->
-        <div class="space-y-1.5">
+        <div class="space-y-1">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-gray-400 font-medium">원본 촬영본</span>
+            <span class="text-gray-400 font-medium">원본 촬영본 (파란 선 드래그)</span>
             <span class="text-gray-300 font-mono">분할선: <strong id="review-pct" class="text-sky-400">50.0%</strong></span>
           </div>
-          <div id="review-source-wrap" class="relative w-full max-h-[38vh] bg-black rounded-xl border border-white/10 overflow-hidden select-none mx-auto flex items-center justify-center">
-            <canvas id="review-source-canvas" class="max-w-full max-h-[38vh] block w-auto h-auto"></canvas>
+          <div id="review-source-wrap" class="relative w-full max-h-[36dvh] bg-black rounded-xl border border-white/10 overflow-hidden select-none mx-auto flex items-center justify-center">
+            <canvas id="review-source-canvas" class="max-w-full max-h-[36dvh] block w-auto h-auto"></canvas>
             <div id="review-guide-line" class="guide-line" style="left: 50%;"></div>
             <div id="review-guide-hit" class="guide-hit" style="left: 50%;">
               <div class="guide-handle">
@@ -386,22 +504,22 @@
         </div>
 
         <!-- Split Result Previews -->
-        <div class="grid grid-cols-2 gap-3">
-          <div class="bg-black/40 border border-white/10 rounded-xl p-2 space-y-1.5">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-black/40 border border-white/10 rounded-xl p-2 space-y-1">
             <div class="flex items-center justify-between text-[11px]">
               <span class="text-gray-300 font-medium">왼쪽 페이지</span>
               <span id="review-left-order" class="text-sky-400 font-mono">#1</span>
             </div>
-            <div class="aspect-[3/4] max-h-56 w-full bg-black rounded-lg overflow-hidden flex items-center justify-center">
+            <div class="aspect-[3/4] max-h-48 w-full bg-black rounded-lg overflow-hidden flex items-center justify-center">
               <canvas id="review-left-canvas" class="max-w-full max-h-full object-contain"></canvas>
             </div>
           </div>
-          <div class="bg-black/40 border border-white/10 rounded-xl p-2 space-y-1.5">
+          <div class="bg-black/40 border border-white/10 rounded-xl p-2 space-y-1">
             <div class="flex items-center justify-between text-[11px]">
               <span class="text-gray-300 font-medium">오른쪽 페이지</span>
               <span id="review-right-order" class="text-sky-400 font-mono">#2</span>
             </div>
-            <div class="aspect-[3/4] max-h-56 w-full bg-black rounded-lg overflow-hidden flex items-center justify-center">
+            <div class="aspect-[3/4] max-h-48 w-full bg-black rounded-lg overflow-hidden flex items-center justify-center">
               <canvas id="review-right-canvas" class="max-w-full max-h-full object-contain"></canvas>
             </div>
           </div>
@@ -423,7 +541,7 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="px-4 py-3 border-t border-white/10 bg-[#0d111a] flex items-center justify-end gap-2 shrink-0">
+      <div class="px-4 py-2.5 border-t border-white/10 bg-[#0d111a] flex items-center justify-end gap-2 shrink-0">
         <button id="btn-review-retake" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium text-gray-200 transition">
           재촬영
         </button>
@@ -450,10 +568,11 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 border border-white/15 text-xs text-white shadow-xl backdrop-blur pointer-events-none"></div>
+  <div id="toast" class="hidden fixed bottom-16 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 border border-white/15 text-xs text-white shadow-xl backdrop-blur pointer-events-none whitespace-nowrap"></div>
 
   <script>
     (() => {
+      const FILTER_ORDER = ['original', 'enhance', 'bw'];
       const FILTER_NAMES = {
         original: '원본',
         enhance: '선명화',
@@ -468,7 +587,7 @@
         splitRatio: 0.5, // 0.2 ~ 0.8
         order: 'ltr', // 'ltr' | 'rtl'
         filter: 'enhance', // 'original' | 'enhance' | 'bw'
-        pages: [], // { id, dataUrl, thumbUrl, filter, createdAt, side }
+        pages: [], // { id, dataUrl, mime, thumbUrl, filter, side, width, height }
         pendingCapture: null, // { canvas, splitRatio, filter }
         toastTimer: null
       };
@@ -523,8 +642,10 @@
 
       function updateOrderLabels() {
         const isLtr = state.order === 'ltr';
-        el('order-label').textContent = isLtr ? '좌→우' : '우→좌';
-        el('review-order-label').textContent = `저장 순서: ${isLtr ? '좌→우' : '우→좌'}`;
+        const txt = isLtr ? '좌→우' : '우→좌';
+        el('order-label').textContent = txt;
+        el('order-label-float').textContent = txt;
+        el('review-order-label').textContent = `저장 순서: ${txt}`;
         const base = state.pages.length;
         el('left-page-badge').textContent = isLtr ? `L · ${base + 1}쪽` : `L · ${base + 2}쪽`;
         el('right-page-badge').textContent = isLtr ? `R · ${base + 2}쪽` : `R · ${base + 1}쪽`;
@@ -539,12 +660,13 @@
         videoEl.classList.add(cls);
         staticImgEl.classList.add(cls);
         el('active-filter-name').textContent = FILTER_NAMES[state.filter];
+        el('compact-filter-label').textContent = state.filter === 'bw' ? '흑백' : FILTER_NAMES[state.filter];
 
         document.querySelectorAll('.filter-btn').forEach(btn => {
           const active = btn.dataset.filter === state.filter;
           btn.className = active
-            ? 'filter-btn px-2.5 py-2 rounded-lg text-xs font-medium border border-sky-400 bg-sky-500/20 text-sky-200 transition text-center lg:text-left'
-            : 'filter-btn px-2.5 py-2 rounded-lg text-xs font-medium border border-white/10 bg-white/5 text-gray-300 hover:text-white transition text-center lg:text-left';
+            ? 'filter-btn px-2 py-1.5 rounded-lg text-xs font-medium border border-sky-400 bg-sky-500/20 text-sky-200 transition text-center'
+            : 'filter-btn px-2 py-1.5 rounded-lg text-xs font-medium border border-white/10 bg-white/5 text-gray-300 hover:text-white transition text-center';
         });
       }
 
@@ -572,6 +694,23 @@
         state.torchOn = false;
         torchBtn.disabled = true;
         torchBtn.classList.add('opacity-60');
+      }
+
+      async function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            if (document.documentElement.requestFullscreen) {
+              await document.documentElement.requestFullscreen();
+              showToast('전체화면으로 전환했습니다.');
+            } else {
+              showToast('이 브라우저는 전체화면 모드를 지원하지 않습니다.');
+            }
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (_) {
+          showToast('전체화면 전환을 사용할 수 없습니다.');
+        }
       }
 
       async function startCamera() {
@@ -634,19 +773,15 @@
         c.height = h;
         const ctx = c.getContext('2d');
 
-        // Desk backdrop
         ctx.fillStyle = '#2d333d';
         ctx.fillRect(0, 0, w, h);
 
-        // Book outer shadow
         ctx.fillStyle = 'rgba(0,0,0,0.45)';
         ctx.fillRect(88, 76, w - 160, h - 140);
 
-        // Cover edges
         ctx.fillStyle = '#1e293b';
         ctx.fillRect(76, 62, w - 152, h - 124);
 
-        // Left page base
         const leftGrad = ctx.createLinearGradient(96, 0, 800, 0);
         leftGrad.addColorStop(0, '#f3efe4');
         leftGrad.addColorStop(0.86, '#f6f2e9');
@@ -654,7 +789,6 @@
         ctx.fillStyle = leftGrad;
         ctx.fillRect(96, 78, 704, h - 156);
 
-        // Right page base
         const rightGrad = ctx.createLinearGradient(800, 0, 1504, 0);
         rightGrad.addColorStop(0, '#c2bcb0');
         rightGrad.addColorStop(0.14, '#f6f2e9');
@@ -662,7 +796,6 @@
         ctx.fillStyle = rightGrad;
         ctx.fillRect(800, 78, 704, h - 156);
 
-        // Spine crease slightly off-center (~50.5%) to showcase fine-tuning
         const spineX = 808;
         const spineGrad = ctx.createLinearGradient(spineX - 24, 0, spineX + 24, 0);
         spineGrad.addColorStop(0, 'rgba(0,0,0,0)');
@@ -671,7 +804,6 @@
         ctx.fillStyle = spineGrad;
         ctx.fillRect(spineX - 24, 78, 48, h - 156);
 
-        // Text helper
         function drawPageContent(startX, pageNum, title, lines) {
           ctx.fillStyle = '#64748b';
           ctx.font = '600 20px sans-serif';
@@ -689,7 +821,6 @@
             y += 40;
           });
 
-          // Small diagram box
           ctx.fillStyle = '#e2e8f0';
           ctx.fillRect(startX, y + 18, 520, 180);
           ctx.strokeStyle = '#94a3b8';
@@ -704,7 +835,6 @@
           ctx.fillText('LEFT PAGE', startX + 82, y + 114);
           ctx.fillText('RIGHT PAGE', startX + 332, y + 114);
 
-          // Footer page number
           ctx.fillStyle = '#475569';
           ctx.font = '600 20px monospace';
           ctx.fillText(String(pageNum), startX + 245, h - 118);
@@ -720,14 +850,14 @@
           '서버로 전송되지 않아 빠르고 안전합니다.'
         ]);
 
-        drawPageContent(868, 13, '2장. 화질 보정과 순서 저장', [
+        drawPageContent(868, 13, '2장. 화질 보정과 PDF 저장', [
           '촬영 후 필터 프리셋을 선택해 제본선',
           '그림자를 완화하고 글자 대비를 높일 수',
           '있습니다. 일반 서적은 좌→우 순서를,',
           '만화나 종서는 우→좌 순서를 선택하세요.',
-          '누적된 페이지는 개별 JPG/PNG 파일로',
-          '내려받거나 ZIP으로 한 번에 묶어 저장해',
-          '바로 열람하거나 PDF로 변환할 수 있습니다.'
+          '누적된 페이지는 개별 JPG/PNG 파일은 물론',
+          'ZIP 압축 또는 한 권의 PDF 파일로 묶어',
+          '바로 열람하고 공유할 수 있습니다.'
         ]);
 
         return c;
@@ -769,7 +899,6 @@
         reader.readAsDataURL(file);
       }
 
-      // Compute exact image-space split ratio accounting for object-fit: cover / contain
       function computeSourceSplitRatio() {
         const stageRect = stageEl.getBoundingClientRect();
         const guideViewportX = stageRect.left + stageRect.width * state.splitRatio;
@@ -779,7 +908,7 @@
           const vh = videoEl.videoHeight;
           const cw = stageRect.width;
           const ch = stageRect.height;
-          const scale = Math.max(cw / vw, ch / vh); // object-fit: cover
+          const scale = Math.max(cw / vw, ch / vh);
           const renderedW = vw * scale;
           const offsetX = (renderedW - cw) / 2;
           const srcX = (guideViewportX - stageRect.left + offsetX) / scale;
@@ -791,7 +920,7 @@
           const ih = staticImgEl.naturalHeight;
           const cw = stageRect.width;
           const ch = stageRect.height;
-          const scale = Math.min(cw / iw, ch / ih); // object-fit: contain
+          const scale = Math.min(cw / iw, ch / ih);
           const renderedW = iw * scale;
           const leftPad = (cw - renderedW) / 2;
           const srcX = (guideViewportX - stageRect.left - leftPad) / scale;
@@ -817,7 +946,6 @@
           return;
         }
 
-        // Flash animation
         flashEl.classList.remove('hidden');
         flashEl.classList.remove('flash-overlay');
         void flashEl.offsetWidth;
@@ -834,7 +962,6 @@
         const d = imgData.data;
 
         if (filterType === 'enhance') {
-          // Brighten subtle shadows + boost text contrast slightly
           for (let i = 0; i < d.length; i += 4) {
             let r = d[i], g = d[i + 1], b = d[i + 2];
             r = Math.min(255, Math.max(0, (r - 128) * 1.18 + 140));
@@ -845,7 +972,6 @@
             d[i + 2] = b;
           }
         } else if (filterType === 'bw') {
-          // High-contrast crisp grayscale document filter
           for (let i = 0; i < d.length; i += 4) {
             const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
             const val = lum > 165 ? 255 : lum < 95 ? 0 : Math.min(255, Math.max(0, (lum - 128) * 2.1 + 132));
@@ -872,7 +998,6 @@
         const pct = `${(splitRatio * 100).toFixed(1)}%`;
         reviewPctEl.textContent = pct;
 
-        // Position review guide relative to rendered canvas inside wrapper
         const wrapRect = reviewSourceWrap.getBoundingClientRect();
         const cRect = reviewSourceCanvas.getBoundingClientRect();
         const leftOffset = cRect.left - wrapRect.left + cRect.width * splitRatio;
@@ -910,7 +1035,6 @@
         reviewSourceCanvas.height = srcCanvas.height;
         reviewSourceCanvas.getContext('2d').drawImage(srcCanvas, 0, 0);
         reviewModal.classList.remove('hidden');
-        // Wait one frame for layout measurements
         requestAnimationFrame(() => renderReviewPreviews());
       }
 
@@ -964,9 +1088,11 @@
         const count = state.pages.length;
         el('header-count').textContent = String(count);
         el('side-count').textContent = String(count);
+        el('thumb-badge').textContent = String(count);
         el('gallery-total').textContent = String(count);
         el('btn-clear-all').disabled = count === 0;
         el('btn-download-zip').disabled = count === 0;
+        el('btn-download-pdf').disabled = count === 0;
 
         const thumbWrap = el('last-thumb');
         if (count > 0) {
@@ -1040,6 +1166,7 @@
 
       function switchTab(tab) {
         state.tab = tab;
+        document.body.dataset.tab = tab;
         const isCam = tab === 'camera';
         el('view-camera').classList.toggle('hidden', !isCam);
         el('view-gallery').classList.toggle('hidden', isCam);
@@ -1087,7 +1214,52 @@
           showToast('ZIP 생성 중 오류가 발생했습니다.');
         } finally {
           btn.disabled = state.pages.length === 0;
-          label.textContent = 'ZIP 일괄 저장';
+          label.textContent = 'ZIP 저장';
+        }
+      }
+
+      async function downloadAllAsPdf() {
+        if (state.pages.length === 0) return;
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          showToast('PDF 라이브러리를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+          return;
+        }
+        const btn = el('btn-download-pdf');
+        const label = el('pdf-btn-label');
+        btn.disabled = true;
+        label.textContent = 'PDF 생성 중...';
+        try {
+          const { jsPDF } = window.jspdf;
+          const prefix = getSafePrefix();
+          let pdf = null;
+
+          for (let i = 0; i < state.pages.length; i++) {
+            const p = state.pages[i];
+            const w = Math.max(1, p.width || 1000);
+            const h = Math.max(1, p.height || 1400);
+            // Match each page's exact aspect ratio with standard 210mm base width
+            const pageW = 210;
+            const pageH = Number(((pageW * h) / w).toFixed(2));
+            const orientation = pageW > pageH ? 'landscape' : 'portrait';
+            const imgFormat = p.mime === 'image/png' ? 'PNG' : 'JPEG';
+
+            if (i === 0) {
+              pdf = new jsPDF({ orientation, unit: 'mm', format: [pageW, pageH], compress: true });
+            } else {
+              pdf.addPage([pageW, pageH], orientation);
+            }
+            pdf.addImage(p.dataUrl, imgFormat, 0, 0, pageW, pageH, undefined, 'FAST');
+          }
+
+          if (pdf) {
+            pdf.save(`${prefix}_${state.pages.length}pages.pdf`);
+            showToast(`${state.pages.length}페이지를 PDF로 저장했습니다.`);
+          }
+        } catch (err) {
+          showToast('PDF 생성 중 오류가 발생했습니다.');
+        } finally {
+          btn.disabled = state.pages.length === 0;
+          label.textContent = 'PDF 저장';
         }
       }
 
@@ -1160,6 +1332,12 @@
         }
       });
 
+      function toggleOrder() {
+        state.order = state.order === 'ltr' ? 'rtl' : 'ltr';
+        updateOrderLabels();
+        showToast(`저장 순서: ${state.order === 'ltr' ? '좌→우 (일반 서적)' : '우→좌 (종서·만화)'}`);
+      }
+
       // Bind UI Controls
       el('tab-camera').addEventListener('click', () => switchTab('camera'));
       el('tab-gallery').addEventListener('click', () => switchTab('gallery'));
@@ -1178,16 +1356,15 @@
       el('btn-reset-guide').addEventListener('click', () => updateGuideUI(0.5));
       el('btn-capture').addEventListener('click', captureCurrentSource);
 
-      el('btn-order-toggle').addEventListener('click', () => {
-        state.order = state.order === 'ltr' ? 'rtl' : 'ltr';
-        updateOrderLabels();
-        showToast(`저장 순서: ${state.order === 'ltr' ? '좌→우 (일반 서적)' : '우→좌 (종서·만화)'}`);
-      });
+      el('btn-order-toggle').addEventListener('click', toggleOrder);
+      el('btn-order-float').addEventListener('click', toggleOrder);
       el('btn-review-order').addEventListener('click', () => {
         state.order = state.order === 'ltr' ? 'rtl' : 'ltr';
         updateOrderLabels();
       });
 
+      el('btn-fullscreen-header').addEventListener('click', toggleFullscreen);
+      el('btn-fullscreen-float').addEventListener('click', toggleFullscreen);
       el('btn-lock-landscape').addEventListener('click', () => tryLandscapeLock(false));
       el('btn-dismiss-portrait').addEventListener('click', () => {
         el('portrait-hint').style.setProperty('display', 'none', 'important');
@@ -1215,6 +1392,13 @@
         });
       });
 
+      el('btn-cycle-filter').addEventListener('click', () => {
+        const idx = FILTER_ORDER.indexOf(state.filter);
+        state.filter = FILTER_ORDER[(idx + 1) % FILTER_ORDER.length];
+        applyPreviewFilterClass();
+        showToast(`필터: ${FILTER_NAMES[state.filter]}`);
+      });
+
       document.querySelectorAll('.review-filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           if (!state.pendingCapture) return;
@@ -1238,6 +1422,7 @@
       });
 
       el('btn-download-zip').addEventListener('click', downloadAllAsZip);
+      el('btn-download-pdf').addEventListener('click', downloadAllAsPdf);
       el('file-prefix').addEventListener('input', () => {
         if (state.tab === 'gallery') renderGalleryGrid();
       });
