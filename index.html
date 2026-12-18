@@ -321,6 +321,10 @@
               <i data-lucide="maximize-2" class="w-3 h-3 text-sky-400"></i>
               <span>전체화면</span>
             </button>
+            <button id="btn-restart-camera" type="button" title="카메라 다시 켜기" class="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3 text-sky-400"></i>
+              <span>재연결</span>
+            </button>
           </div>
 
           <!-- Safe Margin Frame -->
@@ -655,9 +659,9 @@
 
       function applyPreviewFilterClass() {
         const cls = state.filter === 'original' ? 'filter-original' : state.filter === 'bw' ? 'filter-bw' : 'filter-enhance';
+        // Keep live <video> unfiltered to avoid Android Chrome GPU black-screen bug in fullscreen; filter is applied on capture
         videoEl.classList.remove('filter-original', 'filter-enhance', 'filter-bw');
         staticImgEl.classList.remove('filter-original', 'filter-enhance', 'filter-bw');
-        videoEl.classList.add(cls);
         staticImgEl.classList.add(cls);
         el('active-filter-name').textContent = FILTER_NAMES[state.filter];
         el('compact-filter-label').textContent = state.filter === 'bw' ? '흑백' : FILTER_NAMES[state.filter];
@@ -713,6 +717,36 @@
         }
       }
 
+      async function ensureVideoPlaying() {
+        if (state.sourceMode !== 'camera' || !state.stream) return;
+        try {
+          videoEl.muted = true;
+          videoEl.playsInline = true;
+          if (videoEl.paused || videoEl.readyState < 2) {
+            await videoEl.play();
+          }
+        } catch (_) {
+          // Ignore autoplay race; user interaction will resume
+        }
+      }
+
+      async function requestCameraStream() {
+        const attempts = [
+          { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
+          { video: { facingMode: 'environment' }, audio: false },
+          { video: true, audio: false }
+        ];
+        let lastErr = null;
+        for (const constraints of attempts) {
+          try {
+            return await navigator.mediaDevices.getUserMedia(constraints);
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+        throw lastErr || new Error('Camera unavailable');
+      }
+
       async function startCamera() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           statusMsgEl.textContent = '이 브라우저는 카메라 접근을 지원하지 않습니다. 사진 업로드나 샘플 책으로 테스트해 주세요.';
@@ -721,20 +755,35 @@
         }
         stopCamera();
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({
-            video: {
-              facingMode: { ideal: 'environment' },
-              width: { ideal: 3840 },
-              height: { ideal: 2160 }
-            },
-            audio: false
-          });
+          const stream = await requestCameraStream();
           state.stream = stream;
           state.sourceMode = 'camera';
-          videoEl.srcObject = stream;
+
+          videoEl.muted = true;
+          videoEl.playsInline = true;
+          videoEl.setAttribute('playsinline', '');
           videoEl.classList.remove('hidden');
           staticImgEl.classList.add('hidden');
           placeholderEl.classList.add('hidden');
+          videoEl.srcObject = stream;
+
+          await new Promise((resolve) => {
+            if (videoEl.readyState >= 1) return resolve();
+            const done = () => {
+              videoEl.removeEventListener('loadedmetadata', done);
+              resolve();
+            };
+            videoEl.addEventListener('loadedmetadata', done, { once: true });
+            setTimeout(done, 1200);
+          });
+
+          try {
+            await videoEl.play();
+          } catch (_) {
+            // Retry shortly in case layout reflow interrupted initial play
+            setTimeout(ensureVideoPlaying, 250);
+          }
+
           showOverlays(true);
           applyPreviewFilterClass();
 
@@ -744,11 +793,10 @@
             torchBtn.disabled = false;
             torchBtn.classList.remove('opacity-60');
           }
-          tryLandscapeLock(true);
           showToast('후면 카메라가 활성화되었습니다.');
         } catch (err) {
-          statusMsgEl.textContent = '카메라 권한이 거부되었거나 사용할 수 없습니다. 아래 샘플 책 또는 사진 업로드로 바로 테스트할 수 있습니다.';
-          showToast('카메라 권한을 확인해 주세요.');
+          statusMsgEl.textContent = '카메라 권한이 거부되었거나 다른 앱에서 사용 중입니다. 브라우저 카메라 권한을 허용한 뒤 다시 시도해 주세요.';
+          showToast('카메라를 시작할 수 없습니다.');
         }
       }
 
@@ -1365,6 +1413,17 @@
 
       el('btn-fullscreen-header').addEventListener('click', toggleFullscreen);
       el('btn-fullscreen-float').addEventListener('click', toggleFullscreen);
+      el('btn-restart-camera').addEventListener('click', startCamera);
+
+      document.addEventListener('fullscreenchange', () => {
+        setTimeout(ensureVideoPlaying, 150);
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) setTimeout(ensureVideoPlaying, 200);
+      });
+      window.addEventListener('orientationchange', () => {
+        setTimeout(ensureVideoPlaying, 250);
+      });
       el('btn-lock-landscape').addEventListener('click', () => tryLandscapeLock(false));
       el('btn-dismiss-portrait').addEventListener('click', () => {
         el('portrait-hint').style.setProperty('display', 'none', 'important');
