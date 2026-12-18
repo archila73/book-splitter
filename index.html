@@ -677,6 +677,112 @@
       const reviewPctEl = el('review-pct');
       const cornerHandles = [el('corner-tl'), el('corner-tr'), el('corner-br'), el('corner-bl')];
 
+      // ============================================================
+      // LOCAL PERSISTENCE (IndexedDB for pages + localStorage prefs)
+      // ============================================================
+      const DB_NAME = 'BookSplitDB';
+      const DB_STORE = 'pages';
+      const PREF_KEY = 'booksplit_prefs_v1';
+      let dbPromise = null;
+
+      function openDb() {
+        if (dbPromise) return dbPromise;
+        dbPromise = new Promise((resolve) => {
+          try {
+            if (!window.indexedDB) return resolve(null);
+            const req = window.indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = (ev) => {
+              const db = ev.target.result;
+              if (!db.objectStoreNames.contains(DB_STORE)) {
+                db.createObjectStore(DB_STORE, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+        return dbPromise;
+      }
+
+      async function persistAllPages() {
+        const db = await openDb();
+        if (!db) return;
+        try {
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            const store = tx.objectStore(DB_STORE);
+            store.clear();
+            state.pages.forEach((p, idx) => {
+              store.put({ ...p, orderIndex: idx });
+            });
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        } catch (_) {
+          // Ignore storage quota or sandbox errors gracefully
+        }
+      }
+
+      async function clearPersistedPages() {
+        const db = await openDb();
+        if (!db) return;
+        try {
+          await new Promise((resolve) => {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            tx.objectStore(DB_STORE).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+          });
+        } catch (_) {}
+      }
+
+      async function loadPersistedPages() {
+        const db = await openDb();
+        if (!db) return;
+        try {
+          const rows = await new Promise((resolve) => {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          });
+          if (rows.length > 0) {
+            rows.sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+            state.pages = rows.map(({ orderIndex, ...rest }) => rest);
+            updateGalleryUI();
+            updateOrderLabels();
+            showToast(`이전 보관함 ${state.pages.length}페이지를 불러왔습니다.`);
+          }
+        } catch (_) {}
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREF_KEY, JSON.stringify({
+            prefix: el('file-prefix').value || 'book',
+            format: el('export-format').value || 'image/jpeg',
+            order: state.order,
+            filter: state.filter,
+            autoSave: state.autoSave
+          }));
+        } catch (_) {}
+      }
+
+      function loadPrefs() {
+        try {
+          const raw = localStorage.getItem(PREF_KEY);
+          if (!raw) return;
+          const prefs = JSON.parse(raw);
+          if (prefs.prefix) el('file-prefix').value = prefs.prefix;
+          if (prefs.format === 'image/jpeg' || prefs.format === 'image/png') el('export-format').value = prefs.format;
+          if (prefs.order === 'ltr' || prefs.order === 'rtl') state.order = prefs.order;
+          if (FILTER_ORDER.includes(prefs.filter)) state.filter = prefs.filter;
+          if (typeof prefs.autoSave === 'boolean') state.autoSave = prefs.autoSave;
+        } catch (_) {}
+      }
+
       function refreshIcons() {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
           window.lucide.createIcons();
@@ -1333,6 +1439,7 @@
 
         updateGalleryUI();
         updateOrderLabels();
+        persistAllPages();
         return created;
       }
 
@@ -1743,6 +1850,7 @@
           state.pages = state.pages.filter(p => p.id !== delBtn.dataset.del);
           updateGalleryUI();
           updateOrderLabels();
+          persistAllPages();
           showToast('페이지를 삭제했습니다.');
           return;
         }
@@ -1752,6 +1860,7 @@
           if (idx > 0) {
             [state.pages[idx - 1], state.pages[idx]] = [state.pages[idx], state.pages[idx - 1]];
             updateGalleryUI();
+            persistAllPages();
           }
           return;
         }
@@ -1761,6 +1870,7 @@
           if (idx >= 0 && idx < state.pages.length - 1) {
             [state.pages[idx], state.pages[idx + 1]] = [state.pages[idx + 1], state.pages[idx]];
             updateGalleryUI();
+            persistAllPages();
           }
         }
       });
@@ -1768,12 +1878,14 @@
       function toggleOrder() {
         state.order = state.order === 'ltr' ? 'rtl' : 'ltr';
         updateOrderLabels();
+        savePrefs();
         showToast(`저장 순서: ${state.order === 'ltr' ? '좌→우 (일반 서적)' : '우→좌 (종서·만화)'}`);
       }
 
       function toggleAutoSave() {
         state.autoSave = !state.autoSave;
         updateModeBadges();
+        savePrefs();
         showToast(state.autoSave ? '즉시 연속 촬영 모드 (확인 없이 바로 저장)' : '검수 모드 (촬영 후 모서리 확인)');
       }
 
@@ -1858,6 +1970,7 @@
         btn.addEventListener('click', () => {
           state.filter = btn.dataset.filter;
           applyPreviewFilterClass();
+          savePrefs();
         });
       });
 
@@ -1865,6 +1978,7 @@
         const idx = FILTER_ORDER.indexOf(state.filter);
         state.filter = FILTER_ORDER[(idx + 1) % FILTER_ORDER.length];
         applyPreviewFilterClass();
+        savePrefs();
         showToast(`필터: ${FILTER_NAMES[state.filter]}`);
       });
 
@@ -1905,15 +2019,18 @@
         el('confirm-modal').classList.add('hidden');
         updateGalleryUI();
         updateOrderLabels();
+        clearPersistedPages();
         showToast('보관함을 비웠습니다.');
       });
 
       el('btn-download-zip').addEventListener('click', downloadAllAsZip);
       el('btn-download-pdf').addEventListener('click', downloadAllAsPdf);
       el('file-prefix').addEventListener('input', () => {
+        savePrefs();
         if (state.tab === 'gallery') renderGalleryGrid();
       });
       el('export-format').addEventListener('change', () => {
+        savePrefs();
         if (state.tab === 'gallery') renderGalleryGrid();
       });
 
@@ -1952,12 +2069,14 @@
       });
 
       // Init
+      loadPrefs();
       refreshIcons();
       updateModeBadges();
       updateFullscreenUI();
       updateOrderLabels();
       applyPreviewFilterClass();
       updateGuideUI(0.5);
+      loadPersistedPages();
     })();
   </script>
 </body>
