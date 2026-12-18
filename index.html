@@ -1917,6 +1917,34 @@
         if (state.tab === 'gallery') renderGalleryGrid();
       });
 
+      let lastKeyCaptureAt = 0;
+      window.addEventListener('keydown', (e) => {
+        if (state.tab !== 'camera' || captureBtn.disabled) return;
+        if (!reviewModal.classList.contains('hidden') || !el('confirm-modal').classList.contains('hidden')) return;
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        const key = e.key || '';
+        const code = e.code || '';
+        const isVolumeOrShutterKey =
+          key === 'AudioVolumeUp' ||
+          key === 'AudioVolumeDown' ||
+          key === 'VolumeUp' ||
+          key === 'VolumeDown' ||
+          code === 'VolumeUp' ||
+          code === 'VolumeDown' ||
+          key === ' ' ||
+          code === 'Space' ||
+          key === 'Enter';
+
+        if (!isVolumeOrShutterKey) return;
+        e.preventDefault();
+        const now = Date.now();
+        if (now - lastKeyCaptureAt < 400) return;
+        lastKeyCaptureAt = now;
+        captureCurrentSource();
+      }, { passive: false });
+
       window.addEventListener('resize', () => {
         if (!reviewModal.classList.contains('hidden')) {
           renderReviewPreviews();
