@@ -351,10 +351,20 @@
               <i data-lucide="maximize-2" class="w-3 h-3 text-sky-400"></i>
               <span>전체화면</span>
             </button>
+            <button id="btn-switch-camera" type="button" title="다른 카메라 렌즈로 전환" class="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
+              <i data-lucide="switch-camera" class="w-3 h-3 text-sky-400"></i>
+              <span>렌즈 전환</span>
+            </button>
             <button id="btn-restart-camera" type="button" title="카메라 다시 켜기" class="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
               <i data-lucide="refresh-cw" class="w-3 h-3 text-sky-400"></i>
               <span>재연결</span>
             </button>
+          </div>
+
+          <!-- Black-Frame Auto-Diagnostic Banner -->
+          <div id="black-frame-banner" class="hidden absolute top-12 left-1/2 -translate-x-1/2 z-35 px-3 py-2 rounded-xl bg-amber-950/90 border border-amber-400/50 text-amber-100 text-xs shadow-xl backdrop-blur flex items-center gap-2 max-w-[92%]">
+            <span class="leading-snug">영상이 검게 보입니다. <strong>렌즈 전환</strong>을 누르거나 다른 카메라 앱·탭을 닫아보세요.</span>
+            <button id="btn-banner-switch" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-[11px]">렌즈 전환</button>
           </div>
 
           <!-- Safe Margin Frame (shown when auto-detect is OFF or searching) -->
@@ -632,6 +642,10 @@
         tab: 'camera',
         sourceMode: 'none', // 'none' | 'camera' | 'image'
         stream: null,
+        videoDevices: [],
+        activeDeviceIdx: -1,
+        wasCameraActive: false,
+        blackFrameCount: 0,
         torchOn: false,
         splitRatio: 0.5, // manual/current spine ratio 0.2 ~ 0.8
         manualSpineOverride: false,
@@ -779,10 +793,18 @@
 
       function stopCamera() {
         if (state.stream) {
-          state.stream.getTracks().forEach(t => t.stop());
+          state.stream.getTracks().forEach(t => {
+            try { t.stop(); } catch (_) {}
+          });
           state.stream = null;
         }
+        try {
+          videoEl.pause();
+          videoEl.srcObject = null;
+        } catch (_) {}
         state.torchOn = false;
+        state.blackFrameCount = 0;
+        el('black-frame-banner').classList.add('hidden');
         torchBtn.disabled = true;
         torchBtn.classList.add('opacity-60');
       }
@@ -815,12 +837,38 @@
         } catch (_) {}
       }
 
-      async function requestCameraStream() {
-        const attempts = [
+      async function refreshVideoDevices() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return [];
+        try {
+          const all = await navigator.mediaDevices.enumerateDevices();
+          const cams = all.filter(d => d.kind === 'videoinput');
+          // Sort back/rear/environment cameras first (with camera2 0 usually primary wide lens)
+          cams.sort((a, b) => {
+            const la = (a.label || '').toLowerCase();
+            const lb = (b.label || '').toLowerCase();
+            const aBack = /back|rear|environment|후면/.test(la) ? 0 : 1;
+            const bBack = /back|rear|environment|후면/.test(lb) ? 0 : 1;
+            if (aBack !== bBack) return aBack - bBack;
+            return la.localeCompare(lb);
+          });
+          state.videoDevices = cams;
+          return cams;
+        } catch (_) {
+          return [];
+        }
+      }
+
+      async function requestCameraStream(preferredDeviceId = null) {
+        const attempts = [];
+        if (preferredDeviceId) {
+          attempts.push({ video: { deviceId: { exact: preferredDeviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+          attempts.push({ video: { deviceId: { exact: preferredDeviceId } }, audio: false });
+        }
+        attempts.push(
           { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false },
           { video: { facingMode: 'environment' }, audio: false },
           { video: true, audio: false }
-        ];
+        );
         let lastErr = null;
         for (const constraints of attempts) {
           try {
@@ -832,36 +880,60 @@
         throw lastErr || new Error('Camera unavailable');
       }
 
-      async function startCamera() {
+      async function startCamera(preferredDeviceId = null) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           statusMsgEl.textContent = '이 브라우저는 카메라 접근을 지원하지 않습니다. 사진 업로드나 샘플 책으로 테스트해 주세요.';
           showToast('카메라 미지원 환경입니다.');
           return;
         }
         stopCamera();
+        // Brief pause on Android Camera2 HAL before re-opening a device
+        await new Promise(r => setTimeout(r, 80));
         try {
-          const stream = await requestCameraStream();
+          const stream = await requestCameraStream(preferredDeviceId);
           state.stream = stream;
           state.sourceMode = 'camera';
+          state.wasCameraActive = true;
           state.detectedQuad = null;
           state.manualSpineOverride = false;
+          state.blackFrameCount = 0;
+
+          const track = stream.getVideoTracks()[0];
+          const activeId = track && track.getSettings ? track.getSettings().deviceId : null;
+          const cams = await refreshVideoDevices();
+          if (activeId && cams.length > 0) {
+            const idx = cams.findIndex(c => c.deviceId === activeId);
+            if (idx !== -1) state.activeDeviceIdx = idx;
+          }
+
+          if (track) {
+            track.addEventListener('ended', () => {
+              if (!document.hidden && state.tab === 'camera' && state.sourceMode === 'camera') {
+                el('black-frame-banner').classList.remove('hidden');
+              }
+            });
+          }
 
           videoEl.muted = true;
           videoEl.playsInline = true;
           videoEl.setAttribute('playsinline', '');
+          videoEl.setAttribute('autoplay', '');
+          videoEl.setAttribute('muted', '');
           videoEl.classList.remove('hidden');
           staticImgEl.classList.add('hidden');
           placeholderEl.classList.add('hidden');
           videoEl.srcObject = stream;
 
           await new Promise((resolve) => {
-            if (videoEl.readyState >= 1) return resolve();
+            if (videoEl.readyState >= 1 && videoEl.videoWidth > 0) return resolve();
             const done = () => {
               videoEl.removeEventListener('loadedmetadata', done);
+              videoEl.removeEventListener('loadeddata', done);
               resolve();
             };
             videoEl.addEventListener('loadedmetadata', done, { once: true });
-            setTimeout(done, 1200);
+            videoEl.addEventListener('loadeddata', done, { once: true });
+            setTimeout(done, 1500);
           });
 
           try {
@@ -874,17 +946,33 @@
           applyPreviewFilterClass();
           startDetectionLoop();
 
-          const track = stream.getVideoTracks()[0];
           const caps = track && track.getCapabilities ? track.getCapabilities() : {};
           if (caps && caps.torch) {
             torchBtn.disabled = false;
             torchBtn.classList.remove('opacity-60');
           }
-          showToast('후면 카메라가 활성화되었습니다.');
+          const lensInfo = (state.videoDevices.length > 1 && state.activeDeviceIdx >= 0)
+            ? ` (렌즈 ${state.activeDeviceIdx + 1}/${state.videoDevices.length})`
+            : '';
+          showToast(`카메라 활성화됨${lensInfo}`);
         } catch (err) {
-          statusMsgEl.textContent = '카메라 권한이 거부되었거나 다른 앱에서 사용 중입니다. 브라우저 카메라 권한을 허용한 뒤 다시 시도해 주세요.';
-          showToast('카메라를 시작할 수 없습니다.');
+          const errName = err && err.name ? ` (${err.name})` : '';
+          statusMsgEl.textContent = `카메라를 열 수 없습니다${errName}. 브라우저 카메라 권한을 허용하고 다른 카메라 앱을 닫은 뒤 다시 시도해 주세요.`;
+          placeholderEl.classList.remove('hidden');
+          showOverlays(false);
+          showToast('카메라 권한 또는 사용 중 상태를 확인해 주세요.');
         }
+      }
+
+      async function switchCameraLens() {
+        const cams = state.videoDevices.length > 0 ? state.videoDevices : await refreshVideoDevices();
+        if (cams.length <= 1) {
+          await startCamera();
+          return;
+        }
+        const nextIdx = (state.activeDeviceIdx + 1) % cams.length;
+        state.activeDeviceIdx = nextIdx;
+        await startCamera(cams[nextIdx].deviceId);
       }
 
       async function tryLandscapeLock(silent = false) {
@@ -943,6 +1031,7 @@
         const hist = new Uint32Array(256);
 
         // Paper score: high brightness, low color saturation (separates paper from dark desk & colorful objects)
+        let lumTotal = 0;
         for (let i = 0; i < n; i++) {
           const idx = i * 4;
           const r = data[idx], g = data[idx + 1], b = data[idx + 2];
@@ -950,11 +1039,24 @@
           const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
           const sat = maxC - minC;
           const lum = (r * 77 + g * 150 + b * 29) >> 8;
+          lumTotal += lum;
           let sc = lum - ((sat * 45) >> 7);
           if (sc < 0) sc = 0;
           if (sc > 255) sc = 255;
           score[i] = sc;
           hist[sc]++;
+        }
+        const avgLum = lumTotal / n;
+        if (state.sourceMode === 'camera') {
+          if (avgLum < 4) {
+            state.blackFrameCount++;
+            if (state.blackFrameCount >= 14) {
+              el('black-frame-banner').classList.remove('hidden');
+            }
+          } else {
+            state.blackFrameCount = 0;
+            el('black-frame-banner').classList.add('hidden');
+          }
         }
 
         // Otsu threshold to separate bright paper spread from darker background
@@ -2084,7 +2186,9 @@
 
       el('btn-fullscreen-header').addEventListener('click', toggleFullscreen);
       el('btn-fullscreen-float').addEventListener('click', toggleFullscreen);
-      el('btn-restart-camera').addEventListener('click', startCamera);
+      el('btn-switch-camera').addEventListener('click', switchCameraLens);
+      el('btn-banner-switch').addEventListener('click', switchCameraLens);
+      el('btn-restart-camera').addEventListener('click', () => startCamera());
       el('btn-lock-landscape').addEventListener('click', () => tryLandscapeLock(false));
       el('btn-dismiss-portrait').addEventListener('click', () => {
         el('portrait-hint').style.setProperty('display', 'none', 'important');
@@ -2094,7 +2198,17 @@
         setTimeout(ensureVideoPlaying, 150);
       });
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) setTimeout(ensureVideoPlaying, 200);
+        if (document.hidden) {
+          if (state.sourceMode === 'camera' && state.stream) {
+            state.wasCameraActive = true;
+            stopCamera();
+          }
+        } else if (state.wasCameraActive && state.sourceMode === 'camera' && state.tab === 'camera') {
+          const devId = (state.activeDeviceIdx >= 0 && state.videoDevices[state.activeDeviceIdx])
+            ? state.videoDevices[state.activeDeviceIdx].deviceId
+            : null;
+          setTimeout(() => startCamera(devId), 300);
+        }
       });
       window.addEventListener('orientationchange', () => {
         setTimeout(ensureVideoPlaying, 250);
