@@ -107,6 +107,16 @@
       height: 52px;
       border-radius: 9999px;
       background: #ffffff;
+      transition: all 0.15s ease;
+    }
+    .shutter-ring.is-recording {
+      border-color: rgba(248, 113, 113, 0.95);
+    }
+    .shutter-ring.is-recording .shutter-inner {
+      width: 24px !important;
+      height: 24px !important;
+      border-radius: 6px;
+      background: #ef4444;
     }
     .safe-frame {
       position: absolute;
@@ -793,7 +803,8 @@
             order: state.order,
             filter: state.filter,
             autoSave: state.autoSave,
-            tapToShoot: state.tapToShoot
+            tapToShoot: state.tapToShoot,
+            timerSeconds: state.timerSeconds
           }));
         } catch (_) {}
       }
@@ -809,6 +820,7 @@
           if (FILTER_ORDER.includes(prefs.filter)) state.filter = prefs.filter;
           if (typeof prefs.autoSave === 'boolean') state.autoSave = prefs.autoSave;
           if (typeof prefs.tapToShoot === 'boolean') state.tapToShoot = prefs.tapToShoot;
+          if ([0, 2, 3, 5].includes(prefs.timerSeconds)) state.timerSeconds = prefs.timerSeconds;
         } catch (_) {}
       }
 
@@ -900,15 +912,24 @@
           ? 'px-2.5 py-1.5 rounded-full bg-emerald-600/85 backdrop-blur border border-emerald-300/40 text-[11px] font-medium text-white flex items-center gap-1'
           : 'px-2.5 py-1.5 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-300 flex items-center gap-1';
 
-        const timerOn = state.timerSeconds > 0;
-        el('timer-label-header').textContent = timerOn ? `타이머 ${state.timerSeconds}초` : '타이머 끔';
-        el('timer-label-float').textContent = timerOn ? `${state.timerSeconds}초 자동` : '타이머';
-        el('btn-timer-header').className = timerOn
+        const timerSet = state.timerSeconds > 0;
+        const timerRunning = Boolean(state.timerIntervalId);
+        el('timer-label-header').textContent = timerSet ? `타이머 ${state.timerSeconds}초` : '타이머 끔';
+        el('timer-label-float').textContent = timerRunning
+          ? `${state.timerSeconds}초 실행중`
+          : timerSet
+            ? `타이머 ${state.timerSeconds}초`
+            : '타이머 끔';
+        el('btn-timer-header').className = timerSet
           ? 'px-2.5 py-1.5 rounded-lg bg-amber-500/25 border border-amber-400/60 text-amber-200 text-xs font-medium hidden sm:flex items-center gap-1 transition'
           : 'px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-gray-200 text-xs font-medium hidden sm:flex items-center gap-1 transition';
-        el('btn-timer-float').className = timerOn
-          ? 'px-2.5 py-1.5 rounded-full bg-amber-500/85 backdrop-blur border border-amber-200/60 text-[11px] font-semibold text-slate-950 flex items-center gap-1'
-          : 'px-2.5 py-1.5 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1';
+        el('btn-timer-float').className = timerRunning
+          ? 'px-2.5 py-1.5 rounded-full bg-red-500/90 backdrop-blur border border-red-200/60 text-[11px] font-semibold text-white flex items-center gap-1'
+          : timerSet
+            ? 'px-2.5 py-1.5 rounded-full bg-amber-500/85 backdrop-blur border border-amber-200/60 text-[11px] font-semibold text-slate-950 flex items-center gap-1'
+            : 'px-2.5 py-1.5 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1';
+
+        captureBtn.classList.toggle('is-recording', timerRunning);
       }
 
       function stopAutoTimer(silent = false) {
@@ -916,37 +937,30 @@
           clearInterval(state.timerIntervalId);
           state.timerIntervalId = null;
         }
-        state.timerSeconds = 0;
         state.timerRemaining = 0;
         el('timer-countdown-badge').classList.add('hidden');
         updateModeBadges();
         if (!silent) showToast('자동 타이머 촬영을 중지했습니다.');
       }
 
-      function startAutoTimer(seconds) {
+      function startAutoTimerRun() {
+        if (state.timerSeconds <= 0) return;
         if (state.timerIntervalId) {
           clearInterval(state.timerIntervalId);
           state.timerIntervalId = null;
-        }
-        state.timerSeconds = seconds;
-        if (seconds <= 0) {
-          el('timer-countdown-badge').classList.add('hidden');
-          updateModeBadges();
-          showToast('자동 타이머 끔');
-          return;
         }
         // Automatically enable instant save for smooth hands-free timer shooting
         if (!state.autoSave) {
           state.autoSave = true;
           savePrefs();
         }
-        state.timerRemaining = seconds;
+        state.timerRemaining = state.timerSeconds;
         const badge = el('timer-countdown-badge');
         const numEl = el('timer-countdown-num');
         numEl.textContent = String(state.timerRemaining);
         badge.classList.remove('hidden');
         updateModeBadges();
-        showToast(`${seconds}초마다 자동 연속 촬영을 시작합니다.`);
+        showToast(`${state.timerSeconds}초 간격 자동 촬영 시작 — 정지하려면 셔터를 다시 누르세요.`);
 
         state.timerIntervalId = setInterval(() => {
           if (state.tab !== 'camera' || captureBtn.disabled || document.hidden || !reviewModal.classList.contains('hidden')) {
@@ -962,13 +976,30 @@
       }
 
       function cycleAutoTimer() {
-        if (captureBtn.disabled && state.timerSeconds === 0) {
-          showToast('먼저 카메라를 켜거나 이미지를 불러온 뒤 타이머를 켜세요.');
-          return;
-        }
+        const wasRunning = Boolean(state.timerIntervalId);
+        if (wasRunning) stopAutoTimer(true);
         const steps = [0, 2, 3, 5];
-        const next = steps[(steps.indexOf(state.timerSeconds) + 1) % steps.length];
-        startAutoTimer(next);
+        state.timerSeconds = steps[(steps.indexOf(state.timerSeconds) + 1) % steps.length];
+        savePrefs();
+        updateModeBadges();
+        if (state.timerSeconds === 0) {
+          showToast('타이머 끔 (즉시 1회 촬영)');
+        } else {
+          showToast(`타이머 ${state.timerSeconds}초 설정됨 — 촬영 버튼을 누르면 시작합니다.`);
+        }
+      }
+
+      function handleShutterAction() {
+        if (captureBtn.disabled) return;
+        if (state.timerSeconds > 0) {
+          if (state.timerIntervalId) {
+            stopAutoTimer(false);
+          } else {
+            startAutoTimerRun();
+          }
+        } else {
+          captureCurrentSource();
+        }
       }
 
       function updateOrderLabels() {
@@ -1795,7 +1826,7 @@
           : 'px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white transition flex items-center gap-1.5';
 
         if (!isCam) {
-          if (state.timerSeconds > 0) stopAutoTimer(true);
+          if (state.timerIntervalId) stopAutoTimer(true);
           updateGalleryUI();
         } else {
           setTimeout(ensureVideoPlaying, 120);
@@ -1904,7 +1935,7 @@
         if (Date.now() - state.lastDragEndAt < 350) return;
         const target = e.target;
         if (target !== videoEl && target !== staticImgEl && target !== stageEl) return;
-        captureCurrentSource();
+        handleShutterAction();
       });
 
       // Pointer drag for review modal spine line
@@ -2023,7 +2054,7 @@
       });
 
       el('btn-reset-guide').addEventListener('click', () => updateGuideUI(0.5));
-      el('btn-capture').addEventListener('click', captureCurrentSource);
+      el('btn-capture').addEventListener('click', handleShutterAction);
 
       function toggleTapToShoot() {
         state.tapToShoot = !state.tapToShoot;
@@ -2065,7 +2096,7 @@
       });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
-          if (state.timerSeconds > 0) stopAutoTimer(true);
+          if (state.timerIntervalId) stopAutoTimer(true);
           if (state.sourceMode === 'camera' && state.stream) {
             state.wasCameraActive = true;
             stopCamera();
@@ -2189,7 +2220,7 @@
         const now = Date.now();
         if (now - lastKeyCaptureAt < 400) return;
         lastKeyCaptureAt = now;
-        captureCurrentSource();
+        handleShutterAction();
       }, { passive: false });
 
       window.addEventListener('resize', () => {
