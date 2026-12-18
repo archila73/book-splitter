@@ -2,646 +2,1261 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>책 중심선 분할기</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BookSplit — 책 스캔 MVP</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-      background: #111827;
-      color: #f9fafb;
-      min-height: 100vh;
-      padding: 12px;
+    :root {
+      color-scheme: dark;
     }
-    .container {
-      max-width: 720px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
-    header {
-      text-align: center;
-      padding: 8px 4px;
-    }
-    header h1 {
-      font-size: 1.2rem;
-      color: #facc15;
-      margin-bottom: 4px;
-    }
-    header p {
-      font-size: 0.85rem;
-      color: #9ca3af;
-    }
-    .status {
-      background: #1f2937;
-      border: 1px solid #374151;
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      color: #e5e7eb;
-      text-align: center;
-    }
-    .status.error {
-      border-color: #ef4444;
-      color: #fca5a5;
-      background: #450a0a;
-    }
-    .card {
-      background: #1f2937;
-      border: 1px solid #374151;
-      border-radius: 12px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-    }
-    button, .btn-label {
-      appearance: none;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: #374151;
-      color: #f9fafb;
-      transition: background 0.15s;
-    }
-    button:active, .btn-label:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-primary { background: #facc15; color: #111827; }
-    .btn-primary:hover { background: #eab308; }
-    .btn-success { background: #10b981; color: #06281e; }
-    .btn-danger { background: #ef4444; color: #fff; }
-    input[type="file"] { display: none; }
-
-    .options {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      font-size: 0.85rem;
-      color: #d1d5db;
-    }
-    .options label {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-    }
-    select {
-      background: #111827;
-      color: #f9fafb;
-      border: 1px solid #4b5563;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 0.85rem;
-    }
-
-    .canvas-wrap {
-      position: relative;
-      width: 100%;
-      background: #0b0f19;
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 200px;
-      border: 1px dashed #374151;
-    }
-    #editorCanvas {
-      max-width: 100%;
-      max-height: 60vh;
-      display: none;
-      touch-action: none;
-      cursor: ew-resize;
-    }
-    .empty-hint {
-      color: #6b7280;
-      font-size: 0.9rem;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.85rem;
-    }
-    .slider-row input[type="range"] {
-      flex: 1;
-      accent-color: #facc15;
-    }
-    .badge {
-      background: #111827;
-      border: 1px solid #4b5563;
-      color: #facc15;
-      padding: 3px 8px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.8rem;
-      min-width: 58px;
-      text-align: center;
-    }
-
-    /* 가이드 카메라 모달 */
-    .cam-modal {
-      position: fixed;
-      inset: 0;
-      background: #000;
-      z-index: 999;
-      display: none;
-      flex-direction: column;
-    }
-    .cam-modal.open { display: flex; }
-    .cam-topbar {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 12px;
-      background: rgba(0, 0, 0, 0.72);
-      gap: 8px;
-    }
-    .cam-stage {
-      position: relative;
-      flex: 1;
-      overflow: hidden;
-      background: #000;
-    }
-    #camVideo {
-      width: 100%;
+    html, body {
+      margin: 0;
+      padding: 0;
       height: 100%;
-      object-fit: cover;
-      display: block;
+      background: #090b10;
+      color: #f3f4f6;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      overflow-x: hidden;
     }
-    .cam-guide {
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .guide-line {
       position: absolute;
       top: 0;
       bottom: 0;
-      left: 50%;
-      width: 0;
-      border-left: 3px dashed #facc15;
-      box-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
-      pointer-events: none;
-      z-index: 3;
-    }
-    .cam-guide-tag {
-      position: absolute;
-      top: 12px;
-      left: 50%;
+      width: 2px;
+      background: rgba(56, 189, 248, 0.95);
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65), 0 0 12px rgba(56, 189, 248, 0.65);
       transform: translateX(-50%);
-      background: rgba(0, 0, 0, 0.75);
-      color: #facc15;
-      border: 1px solid #facc15;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      white-space: nowrap;
       pointer-events: none;
-      z-index: 4;
+      z-index: 20;
     }
-    .cam-fallback {
+    .guide-hit {
       position: absolute;
-      inset: 0;
-      z-index: 5;
-      background: rgba(0, 0, 0, 0.9);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-      gap: 12px;
-    }
-    .cam-fallback.show { display: flex; }
-    .cam-fallback p {
-      color: #d1d5db;
-      font-size: 0.9rem;
-      line-height: 1.5;
-      max-width: 320px;
-    }
-    .cam-bottom {
-      position: relative;
-      z-index: 2;
+      top: 0;
+      bottom: 0;
+      width: 44px;
+      transform: translateX(-50%);
+      cursor: ew-resize;
+      touch-action: none;
+      z-index: 30;
       display: flex;
-      justify-content: center;
       align-items: center;
-      gap: 16px;
-      padding: 14px;
-      background: rgba(0, 0, 0, 0.75);
+      justify-content: center;
     }
-    .shutter-btn {
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: #facc15;
-      border: 4px solid #fff;
-      color: #111827;
-      font-weight: 800;
-      font-size: 0.85rem;
+    .guide-handle {
+      width: 30px;
+      height: 54px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid rgba(56, 189, 248, 0.95);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #38bdf8;
+      pointer-events: none;
+    }
+    .shutter-ring {
+      width: 72px;
+      height: 72px;
+      border-radius: 9999px;
+      border: 4px solid rgba(255, 255, 255, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.12s ease;
+    }
+    .shutter-ring:active {
+      transform: scale(0.92);
+    }
+    .shutter-inner {
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      background: #ffffff;
+    }
+    .safe-frame {
+      position: absolute;
+      inset: 6% 4%;
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .corner {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-color: rgba(255, 255, 255, 0.85);
+      border-style: solid;
+      border-width: 0;
+    }
+    .corner-tl { top: -1px; left: -1px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 10px; }
+    .corner-tr { top: -1px; right: -1px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 10px; }
+    .corner-bl { bottom: -1px; left: -1px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 10px; }
+    .corner-br { bottom: -1px; right: -1px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 10px; }
+
+    .filter-original { filter: none; }
+    .filter-enhance { filter: contrast(1.22) brightness(1.08) saturate(1.08); }
+    .filter-bw { filter: grayscale(1) contrast(1.65) brightness(1.12); }
+
+    @keyframes flashAnim {
+      0% { opacity: 0.9; }
+      100% { opacity: 0; }
+    }
+    .flash-overlay {
+      animation: flashAnim 0.28s ease-out forwards;
+    }
+    @media (orientation: portrait) and (max-width: 767px) {
+      #portrait-hint {
+        display: flex !important;
+      }
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <h1>책 중심선 분할기</h1>
-      <p>촬영할 때 맞춘 가운데 수직선을 그대로 유지하여 좌·우 2장으로 분할합니다.</p>
-    </header>
+<body class="h-screen w-screen overflow-hidden bg-[#090b10] text-gray-100 flex flex-col">
 
-    <div id="statusBar" class="status">준비됨 — 카메라 촬영 또는 이미지를 불러오세요.</div>
-
-    <div class="card">
-      <div class="btn-row">
-        <button id="openGuideCamBtn" class="btn-primary">🎯 가이드 카메라 촬영</button>
-        <label class="btn-label" for="nativeCamInput">📷 기본 카메라 촬영</label>
-        <input id="nativeCamInput" type="file" accept="image/*" capture="environment" />
-        <label class="btn-label" for="fileInput">📁 이미지 업로드</label>
-        <input id="fileInput" type="file" accept="image/*" />
+  <!-- Top Header -->
+  <header class="shrink-0 h-14 px-3 sm:px-5 bg-[#0f131c]/95 border-b border-white/10 flex items-center justify-between gap-2 z-40">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 shrink-0">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
       </div>
-
-      <div class="options">
-        <label>
-          <input id="autoRotateChk" type="checkbox" checked />
-          기본 카메라 촬영 시 자동 90° 회전
-        </label>
-        <select id="autoRotateDir" aria-label="회전 방향">
-          <option value="90" selected>시계방향 (+90°)</option>
-          <option value="-90">반시계방향 (-90°)</option>
-        </select>
+      <div class="min-w-0">
+        <h1 class="text-sm sm:text-base font-semibold leading-tight truncate">BookSplit <span class="text-sky-400 font-normal text-xs">MVP</span></h1>
+        <p class="text-[11px] text-gray-400 leading-tight hidden sm:block">기기 내 처리 · 가로모드 좌우 분할 스캔</p>
       </div>
     </div>
 
-    <div class="card">
-      <div class="canvas-wrap">
-        <div id="emptyHint" class="empty-hint">아직 불러온 이미지가 없습니다.</div>
-        <canvas id="editorCanvas"></canvas>
-      </div>
+    <!-- Mode Switch Tabs -->
+    <nav class="flex items-center bg-black/40 p-1 rounded-xl border border-white/10 shrink-0">
+      <button id="tab-camera" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500 text-white transition flex items-center gap-1.5">
+        <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+        <span>촬영</span>
+      </button>
+      <button id="tab-gallery" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white transition flex items-center gap-1.5">
+        <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+        <span>보관함</span>
+        <span id="header-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-white/15 text-white min-w-[18px] text-center">0</span>
+      </button>
+    </nav>
 
-      <div class="slider-row">
-        <span>중심선 위치</span>
-        <input id="splitSlider" type="range" min="10" max="90" step="0.1" value="50" />
-        <span id="splitBadge" class="badge">50.0%</span>
-      </div>
-
-      <div class="btn-row">
-        <button id="rotLeftBtn" disabled>↺ 90°</button>
-        <button id="rotRightBtn" disabled>↻ 90°</button>
-        <button id="resetCenterBtn" disabled>중앙 50% 초기화</button>
-      </div>
-
-      <div class="btn-row">
-        <button id="saveLeftBtn" disabled>왼쪽 저장</button>
-        <button id="saveRightBtn" disabled>오른쪽 저장</button>
-        <button id="saveBothBtn" class="btn-success" disabled>2장 모두 저장</button>
-      </div>
+    <!-- Right Quick Actions -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-order-toggle" type="button" title="페이지 저장 순서 전환" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-medium flex items-center gap-1 transition">
+        <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-sky-400"></i>
+        <span id="order-label">좌→우</span>
+      </button>
+      <button id="btn-lock-landscape" type="button" title="가로모드 고정 시도" class="p-2 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-gray-200 transition hidden sm:flex" aria-label="가로모드 고정">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5 -rotate-90"></i>
+      </button>
     </div>
+  </header>
+
+  <!-- Portrait Orientation Hint Banner (mobile portrait only) -->
+  <div id="portrait-hint" class="hidden shrink-0 px-3 py-2 bg-amber-500/15 border-b border-amber-400/30 text-amber-200 text-xs items-center justify-between gap-2 z-30">
+    <div class="flex items-center gap-2 min-w-0">
+      <i data-lucide="rotate-cw" class="w-4 h-4 shrink-0 text-amber-300"></i>
+      <span class="truncate">화면을 <strong>가로모드</strong>로 돌리면 펼쳐진 책이 더 넓게 찍힙니다.</span>
+    </div>
+    <button id="btn-dismiss-portrait" type="button" class="text-amber-300 hover:text-white text-[11px] font-medium shrink-0 px-1.5 py-0.5">닫기</button>
   </div>
 
-  <!-- 실시간 가이드 카메라 모달 -->
-  <div id="camModal" class="cam-modal">
-    <div class="cam-topbar">
-      <span style="color:#facc15;font-weight:700;font-size:0.9rem;">책 접히는 부분을 노란 선에 맞추세요</span>
-      <div style="display:flex;gap:6px;">
-        <button id="camResetCenterBtn" style="padding:6px 10px;font-size:0.8rem;">중앙 50%</button>
-        <button id="closeCamBtn" class="btn-danger" style="padding:6px 10px;font-size:0.8rem;">닫기</button>
+  <!-- Main Workspace -->
+  <main class="relative flex-1 min-h-0 flex overflow-hidden">
+
+    <!-- VIEW 1: CAMERA / CAPTURE -->
+    <section id="view-camera" class="flex-1 min-h-0 flex flex-col lg:flex-row relative">
+
+      <!-- Camera Viewport Area -->
+      <div class="relative flex-1 min-h-0 bg-black flex items-center justify-center overflow-hidden">
+        <div id="stage" class="relative w-full h-full overflow-hidden select-none flex items-center justify-center">
+          <!-- Live Video -->
+          <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
+
+          <!-- Static Loaded Image Preview (when testing with upload or sample) -->
+          <img id="static-preview" alt="미리보기 책 이미지" class="w-full h-full object-contain hidden bg-black" />
+
+          <!-- Fallback / Empty Camera State -->
+          <div id="camera-placeholder" class="max-w-md w-full mx-4 p-6 rounded-2xl bg-[#131824] border border-white/10 text-center space-y-4 shadow-2xl">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
+              <i data-lucide="camera" class="w-7 h-7"></i>
+            </div>
+            <div>
+              <h2 class="text-base font-semibold text-white">책 촬영 카메라 시작</h2>
+              <p id="camera-status-msg" class="text-xs text-gray-400 mt-1.5 leading-relaxed">
+                후면 카메라로 펼쳐진 책을 촬영하거나,<br/>기기 사진 업로드 또는 샘플 책 이미지로 바로 테스트할 수 있습니다.
+              </p>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2 justify-center">
+              <button id="btn-start-camera" type="button" class="px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-sm font-medium transition flex items-center justify-center gap-2">
+                <i data-lucide="video" class="w-4 h-4"></i>
+                카메라 켜기
+              </button>
+              <button id="btn-load-sample" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-sm font-medium transition flex items-center justify-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i>
+                샘플 책 불러오기
+              </button>
+            </div>
+            <div>
+              <label for="file-upload" class="inline-flex items-center gap-1.5 text-xs text-sky-300 hover:text-sky-200 cursor-pointer underline underline-offset-4">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                기기에서 책 사진 업로드
+              </label>
+            </div>
+          </div>
+
+          <!-- Safe Margin Frame -->
+          <div id="safe-frame" class="safe-frame hidden">
+            <span class="corner corner-tl"></span>
+            <span class="corner corner-tr"></span>
+            <span class="corner corner-bl"></span>
+            <span class="corner corner-br"></span>
+            <span id="left-page-badge" class="absolute top-2.5 left-3 px-2 py-0.5 rounded-md bg-black/60 text-[11px] font-medium text-white/90 border border-white/15">L · 1페이지</span>
+            <span id="right-page-badge" class="absolute top-2.5 right-3 px-2 py-0.5 rounded-md bg-black/60 text-[11px] font-medium text-white/90 border border-white/15">R · 2페이지</span>
+          </div>
+
+          <!-- Center Spine Vertical Guide Line -->
+          <div id="guide-line" class="guide-line hidden" style="left: 50%;"></div>
+          <div id="guide-hit" class="guide-hit hidden" style="left: 50%;" title="좌우로 드래그하여 제본선 위치 미세조정">
+            <div class="guide-handle">
+              <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+            </div>
+          </div>
+
+          <!-- Top Floating Spine Readout Pill -->
+          <div id="guide-pill" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 px-3 py-1 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] text-gray-200 flex items-center gap-2">
+            <span>제본선</span>
+            <span id="guide-pct" class="font-mono font-semibold text-sky-300">50.0%</span>
+            <button id="btn-reset-guide" type="button" class="text-gray-400 hover:text-white pl-1 border-l border-white/20" title="중앙(50%)으로 초기화">중앙</button>
+          </div>
+
+          <!-- Shutter Flash Effect -->
+          <div id="shutter-flash" class="hidden pointer-events-none absolute inset-0 bg-white z-40"></div>
+        </div>
+
+        <!-- Hidden File Input -->
+        <input id="file-upload" type="file" accept="image/*" class="hidden" />
       </div>
-    </div>
 
-    <div class="cam-stage">
-      <video id="camVideo" autoplay playsinline muted></video>
-      <div id="camGuideLine" class="cam-guide"></div>
-      <div id="camGuideTag" class="cam-guide-tag">중심선 50.0% (그대로 분할)</div>
+      <!-- Bottom/Side Camera Control Bar -->
+      <aside class="shrink-0 bg-[#0f131c] border-t lg:border-t-0 lg:border-l border-white/10 px-3 py-3 lg:w-52 flex flex-col justify-between gap-3 z-30">
+        <!-- Filter Presets -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-gray-400">필터 프리셋</span>
+            <span id="active-filter-name" class="text-[11px] text-sky-400">선명화</span>
+          </div>
+          <div class="grid grid-cols-3 lg:grid-cols-1 gap-1.5">
+            <button type="button" data-filter="original" class="filter-btn px-2.5 py-2 rounded-lg text-xs font-medium border border-white/10 bg-white/5 text-gray-300 hover:text-white transition text-center lg:text-left">원본</button>
+            <button type="button" data-filter="enhance" class="filter-btn px-2.5 py-2 rounded-lg text-xs font-medium border border-sky-400 bg-sky-500/20 text-sky-200 transition text-center lg:text-left">선명화</button>
+            <button type="button" data-filter="bw" class="filter-btn px-2.5 py-2 rounded-lg text-xs font-medium border border-white/10 bg-white/5 text-gray-300 hover:text-white transition text-center lg:text-left">흑백 문서</button>
+          </div>
+        </div>
 
-      <div id="camFallback" class="cam-fallback">
-        <div style="font-size:2.4rem;">📷</div>
-        <h3>실시간 카메라를 열 수 없습니다</h3>
-        <p id="camFallbackMsg">카메라 접근이 제한되었습니다. 아래 버튼으로 기본 카메라 앱을 열어 촬영해 주세요.</p>
-        <div class="btn-row">
-          <label class="btn-label btn-primary" for="nativeCamInput" id="fallbackNativeBtn">기본 카메라 앱으로 촬영하기</label>
-          <button id="fallbackCloseBtn">닫기</button>
+        <!-- Shutter + Utility Buttons -->
+        <div class="flex lg:flex-col items-center justify-between lg:justify-center gap-3">
+          <!-- Upload / Torch -->
+          <div class="flex lg:w-full items-center justify-around gap-2">
+            <label for="file-upload" title="사진 업로드" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center text-gray-200 cursor-pointer transition">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+            </label>
+            <button id="btn-torch" type="button" title="플래시 토글 (지원 기기)" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 flex items-center justify-center text-gray-200 transition opacity-60" disabled>
+              <i data-lucide="zap" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Capture Button -->
+          <button id="btn-capture" type="button" title="촬영 및 좌우 분할" class="shutter-ring disabled:opacity-40 disabled:cursor-not-allowed" disabled aria-label="촬영 및 좌우 분할">
+            <span class="shutter-inner"></span>
+          </button>
+
+          <!-- Last Thumbnail Shortcut -->
+          <button id="btn-open-gallery" type="button" class="flex items-center gap-2 lg:w-full px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition">
+            <div id="last-thumb" class="w-9 h-9 rounded-lg bg-black/60 border border-white/15 overflow-hidden flex items-center justify-center text-gray-500 shrink-0">
+              <i data-lucide="file-image" class="w-4 h-4"></i>
+            </div>
+            <div class="text-left min-w-0 hidden sm:block">
+              <div class="text-[11px] font-medium text-white truncate">누적 <span id="side-count">0</span>쪽</div>
+              <div class="text-[10px] text-gray-400">보관함 보기</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Sample / Stop quick toggle -->
+        <div class="hidden lg:flex flex-col gap-1.5 pt-2 border-t border-white/10">
+          <button id="btn-sample-side" type="button" class="w-full px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-gray-300 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-300"></i>
+            샘플 이미지 테스트
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- VIEW 2: GALLERY & EXPORT -->
+    <section id="view-gallery" class="hidden flex-1 min-h-0 flex-col bg-[#090b10]">
+      <!-- Gallery Toolbar -->
+      <div class="shrink-0 px-4 py-3 bg-[#0f131c] border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="text-sm font-semibold text-white">스캔 보관함 <span id="gallery-total" class="text-sky-400 font-mono">0</span>페이지</h2>
+          <div class="flex items-center gap-1.5 bg-black/40 border border-white/10 rounded-lg px-2 py-1">
+            <label for="file-prefix" class="text-[11px] text-gray-400">파일명</label>
+            <input id="file-prefix" type="text" value="book" maxlength="24" class="bg-transparent text-xs text-white font-mono w-20 outline-none" />
+          </div>
+          <select id="export-format" class="bg-black/40 border border-white/10 rounded-lg px-2 py-1.5 text-xs text-gray-200 outline-none">
+            <option value="image/jpeg">JPG (고화질)</option>
+            <option value="image/png">PNG (무손실)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-clear-all" type="button" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-400/40 text-xs text-gray-300 hover:text-red-200 transition disabled:opacity-40" disabled>
+            전체 삭제
+          </button>
+          <button id="btn-download-zip" type="button" class="px-3.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-white text-xs font-medium transition flex items-center gap-1.5 disabled:opacity-40" disabled>
+            <i data-lucide="archive" class="w-3.5 h-3.5"></i>
+            <span id="zip-btn-label">ZIP 일괄 저장</span>
+          </button>
         </div>
       </div>
-    </div>
 
-    <div class="cam-bottom">
-      <button id="captureBtn" class="shutter-btn">촬영</button>
+      <!-- Gallery Grid -->
+      <div class="flex-1 overflow-y-auto p-4">
+        <div id="gallery-empty" class="h-full min-h-[260px] flex flex-col items-center justify-center text-center text-gray-400 gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center">
+            <i data-lucide="book-dashed" class="w-6 h-6 text-gray-500"></i>
+          </div>
+          <div>
+            <p class="text-sm font-medium text-gray-200">아직 저장된 페이지가 없습니다</p>
+            <p class="text-xs text-gray-500 mt-1">촬영 탭에서 책을 찍거나 샘플 이미지로 분할해 보세요.</p>
+          </div>
+          <button id="btn-go-camera" type="button" class="mt-1 px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-medium transition">
+            촬영 화면으로 이동
+          </button>
+        </div>
+
+        <div id="gallery-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3 hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: CAPTURE REVIEW & RE-SPLIT -->
+  <div id="review-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="w-full max-w-4xl max-h-[94vh] bg-[#111622] border border-white/15 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+        <div>
+          <h3 class="text-sm font-semibold text-white">분할 검수 및 미세조정</h3>
+          <p class="text-[11px] text-gray-400">원본 위 파란 선을 드래그하면 아래 좌·우 페이지가 즉시 재분할됩니다.</p>
+        </div>
+        <button id="btn-review-close" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition" aria-label="닫기">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="flex-1 overflow-y-auto p-4 space-y-4">
+        <!-- Source Image with Adjustable Split Line -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-400 font-medium">원본 촬영본</span>
+            <span class="text-gray-300 font-mono">분할선: <strong id="review-pct" class="text-sky-400">50.0%</strong></span>
+          </div>
+          <div id="review-source-wrap" class="relative w-full max-h-[38vh] bg-black rounded-xl border border-white/10 overflow-hidden select-none mx-auto flex items-center justify-center">
+            <canvas id="review-source-canvas" class="max-w-full max-h-[38vh] block w-auto h-auto"></canvas>
+            <div id="review-guide-line" class="guide-line" style="left: 50%;"></div>
+            <div id="review-guide-hit" class="guide-hit" style="left: 50%;">
+              <div class="guide-handle">
+                <i data-lucide="grip-vertical" class="w-4 h-4"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split Result Previews -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-black/40 border border-white/10 rounded-xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-gray-300 font-medium">왼쪽 페이지</span>
+              <span id="review-left-order" class="text-sky-400 font-mono">#1</span>
+            </div>
+            <div class="aspect-[3/4] max-h-56 w-full bg-black rounded-lg overflow-hidden flex items-center justify-center">
+              <canvas id="review-left-canvas" class="max-w-full max-h-full object-contain"></canvas>
+            </div>
+          </div>
+          <div class="bg-black/40 border border-white/10 rounded-xl p-2 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-gray-300 font-medium">오른쪽 페이지</span>
+              <span id="review-right-order" class="text-sky-400 font-mono">#2</span>
+            </div>
+            <div class="aspect-[3/4] max-h-56 w-full bg-black rounded-lg overflow-hidden flex items-center justify-center">
+              <canvas id="review-right-canvas" class="max-w-full max-h-full object-contain"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Order Controls inside Review -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[11px] text-gray-400 mr-1">필터:</span>
+            <button type="button" data-review-filter="original" class="review-filter-btn px-2.5 py-1 rounded-lg text-xs border border-white/10 bg-white/5 text-gray-300">원본</button>
+            <button type="button" data-review-filter="enhance" class="review-filter-btn px-2.5 py-1 rounded-lg text-xs border border-sky-400 bg-sky-500/20 text-sky-200">선명화</button>
+            <button type="button" data-review-filter="bw" class="review-filter-btn px-2.5 py-1 rounded-lg text-xs border border-white/10 bg-white/5 text-gray-300">흑백 문서</button>
+          </div>
+          <button id="btn-review-order" type="button" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-xs text-gray-200 flex items-center gap-1.5">
+            <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span id="review-order-label">저장 순서: 좌→우</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-4 py-3 border-t border-white/10 bg-[#0d111a] flex items-center justify-end gap-2 shrink-0">
+        <button id="btn-review-retake" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium text-gray-200 transition">
+          재촬영
+        </button>
+        <button id="btn-review-save" type="button" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-semibold text-white transition flex items-center gap-1.5">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          2페이지 확정 저장
+        </button>
+      </div>
     </div>
   </div>
 
+  <!-- MODAL: CONFIRM CLEAR ALL -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xs bg-[#131824] border border-white/15 rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div>
+        <h3 class="text-sm font-semibold text-white">전체 페이지를 삭제할까요?</h3>
+        <p class="text-xs text-gray-400 mt-1">보관함에 저장된 모든 스캔 이미지가 브라우저 메모리에서 삭제됩니다.</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-gray-200">취소</button>
+        <button id="btn-confirm-ok" type="button" class="px-3.5 py-2 rounded-lg bg-red-500 hover:bg-red-400 text-xs font-medium text-white">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-slate-900/95 border border-white/15 text-xs text-white shadow-xl backdrop-blur pointer-events-none"></div>
+
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const statusBar = document.getElementById('statusBar');
-      const editorCanvas = document.getElementById('editorCanvas');
-      const ctx = editorCanvas.getContext('2d');
-      const emptyHint = document.getElementById('emptyHint');
-
-      const splitSlider = document.getElementById('splitSlider');
-      const splitBadge = document.getElementById('splitBadge');
-
-      const openGuideCamBtn = document.getElementById('openGuideCamBtn');
-      const nativeCamInput = document.getElementById('nativeCamInput');
-      const fileInput = document.getElementById('fileInput');
-      const autoRotateChk = document.getElementById('autoRotateChk');
-      const autoRotateDir = document.getElementById('autoRotateDir');
-
-      const rotLeftBtn = document.getElementById('rotLeftBtn');
-      const rotRightBtn = document.getElementById('rotRightBtn');
-      const resetCenterBtn = document.getElementById('resetCenterBtn');
-      const saveLeftBtn = document.getElementById('saveLeftBtn');
-      const saveRightBtn = document.getElementById('saveRightBtn');
-      const saveBothBtn = document.getElementById('saveBothBtn');
-
-      const camModal = document.getElementById('camModal');
-      const camVideo = document.getElementById('camVideo');
-      const camGuideLine = document.getElementById('camGuideLine');
-      const camGuideTag = document.getElementById('camGuideTag');
-      const camResetCenterBtn = document.getElementById('camResetCenterBtn');
-      const closeCamBtn = document.getElementById('closeCamBtn');
-      const captureBtn = document.getElementById('captureBtn');
-      const camFallback = document.getElementById('camFallback');
-      const camFallbackMsg = document.getElementById('camFallbackMsg');
-      const fallbackNativeBtn = document.getElementById('fallbackNativeBtn');
-      const fallbackCloseBtn = document.getElementById('fallbackCloseBtn');
-
-      let sourceCanvas = null; // 원본 해상도 유지 캔버스
-      let splitRatio = 0.5;    // 촬영 시 맞춘 중심선 비율 (그대로 유지)
-      let camStream = null;
-      let dragging = false;
-
-      function setStatus(msg, isError = false) {
-        statusBar.textContent = msg;
-        statusBar.className = isError ? 'status error' : 'status';
-      }
-
-      window.onerror = (msg) => {
-        setStatus('오류: ' + msg, true);
+    (() => {
+      const FILTER_NAMES = {
+        original: '원본',
+        enhance: '선명화',
+        bw: '흑백 문서'
       };
 
-      function updateButtons(hasImage) {
-        rotLeftBtn.disabled = !hasImage;
-        rotRightBtn.disabled = !hasImage;
-        resetCenterBtn.disabled = !hasImage;
-        saveLeftBtn.disabled = !hasImage;
-        saveRightBtn.disabled = !hasImage;
-        saveBothBtn.disabled = !hasImage;
-      }
+      const state = {
+        tab: 'camera',
+        sourceMode: 'none', // 'none' | 'camera' | 'image'
+        stream: null,
+        torchOn: false,
+        splitRatio: 0.5, // 0.2 ~ 0.8
+        order: 'ltr', // 'ltr' | 'rtl'
+        filter: 'enhance', // 'original' | 'enhance' | 'bw'
+        pages: [], // { id, dataUrl, thumbUrl, filter, createdAt, side }
+        pendingCapture: null, // { canvas, splitRatio, filter }
+        toastTimer: null
+      };
 
-      function updateSplitUI() {
-        const pct = (splitRatio * 100).toFixed(1);
-        splitSlider.value = pct;
-        splitBadge.textContent = pct + '%';
-        camGuideLine.style.left = pct + '%';
-        camGuideTag.textContent = '중심선 ' + pct + '% (그대로 분할)';
-      }
+      const el = (id) => document.getElementById(id);
 
-      function renderEditor() {
-        if (!sourceCanvas) {
-          editorCanvas.style.display = 'none';
-          emptyHint.style.display = 'block';
-          updateButtons(false);
-          return;
+      const videoEl = el('camera-video');
+      const staticImgEl = el('static-preview');
+      const placeholderEl = el('camera-placeholder');
+      const statusMsgEl = el('camera-status-msg');
+      const safeFrameEl = el('safe-frame');
+      const guideLineEl = el('guide-line');
+      const guideHitEl = el('guide-hit');
+      const guidePillEl = el('guide-pill');
+      const guidePctEl = el('guide-pct');
+      const captureBtn = el('btn-capture');
+      const torchBtn = el('btn-torch');
+      const flashEl = el('shutter-flash');
+      const stageEl = el('stage');
+
+      const reviewModal = el('review-modal');
+      const reviewSourceWrap = el('review-source-wrap');
+      const reviewSourceCanvas = el('review-source-canvas');
+      const reviewLeftCanvas = el('review-left-canvas');
+      const reviewRightCanvas = el('review-right-canvas');
+      const reviewGuideLine = el('review-guide-line');
+      const reviewGuideHit = el('review-guide-hit');
+      const reviewPctEl = el('review-pct');
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
         }
-        const w = sourceCanvas.width;
-        const h = sourceCanvas.height;
-        editorCanvas.width = w;
-        editorCanvas.height = h;
-        editorCanvas.style.display = 'block';
-        emptyHint.style.display = 'none';
-
-        ctx.clearRect(0, 0, w, h);
-        ctx.drawImage(sourceCanvas, 0, 0);
-
-        const x = Math.round(w * splitRatio);
-        ctx.save();
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = Math.max(3, Math.round(w * 0.004));
-        ctx.setLineDash([Math.max(10, h * 0.02), Math.max(8, h * 0.015)]);
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, h);
-        ctx.stroke();
-
-        // 중앙 핸들 표시
-        ctx.setLineDash([]);
-        ctx.fillStyle = '#facc15';
-        ctx.beginPath();
-        ctx.arc(x, h / 2, Math.max(10, Math.round(w * 0.014)), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#111827';
-        ctx.lineWidth = Math.max(2, Math.round(w * 0.003));
-        ctx.stroke();
-        ctx.restore();
-
-        updateButtons(true);
       }
 
-      function createCanvasFromImage(img, deg = 0) {
-        const c = document.createElement('canvas');
-        const cctx = c.getContext('2d');
-        const swap = Math.abs(deg) === 90 || Math.abs(deg) === 270;
-        const iw = img.naturalWidth || img.videoWidth || img.width;
-        const ih = img.naturalHeight || img.videoHeight || img.height;
-        c.width = swap ? ih : iw;
-        c.height = swap ? iw : ih;
-        cctx.translate(c.width / 2, c.height / 2);
-        cctx.rotate((deg * Math.PI) / 180);
-        cctx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
-        return c;
+      function showToast(msg) {
+        const toast = el('toast');
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
       }
 
-      function rotateSource(deg) {
-        if (!sourceCanvas) return;
-        sourceCanvas = createCanvasFromImage(sourceCanvas, deg);
-        renderEditor();
-        setStatus(`이미지를 ${deg > 0 ? '+' : ''}${deg}° 회전했습니다. 중심선은 ${(splitRatio * 100).toFixed(1)}%로 유지됩니다.`);
+      function pad3(n) {
+        return String(n).padStart(3, '0');
       }
 
-      function loadFile(file, isNativeCamera) {
-        if (!file) return;
-        const url = URL.createObjectURL(file);
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const deg = (isNativeCamera && autoRotateChk.checked) ? parseInt(autoRotateDir.value, 10) : 0;
-            sourceCanvas = createCanvasFromImage(img, deg);
-            splitRatio = 0.5;
-            updateSplitUI();
-            renderEditor();
-            setStatus(`이미지 불러오기 완료 (${sourceCanvas.width}×${sourceCanvas.height}px) — 중심선 50.0% 유지`);
-          } catch (err) {
-            setStatus('이미지 처리 오류: ' + err.message, true);
-          } finally {
-            URL.revokeObjectURL(url);
-          }
-        };
-        img.onerror = () => {
-          URL.revokeObjectURL(url);
-          setStatus('이미지를 읽을 수 없습니다.', true);
-        };
-        img.src = url;
+      function getSafePrefix() {
+        const raw = (el('file-prefix').value || 'book').trim();
+        return raw.replace(/[^a-zA-Z0-9가-힣_-]/g, '_') || 'book';
       }
 
-      function savePart(side) {
-        if (!sourceCanvas) return;
-        const w = sourceCanvas.width;
-        const h = sourceCanvas.height;
-        const splitX = Math.max(1, Math.min(w - 1, Math.round(w * splitRatio)));
-        const sx = side === 'left' ? 0 : splitX;
-        const sw = side === 'left' ? splitX : w - splitX;
-
-        const out = document.createElement('canvas');
-        out.width = sw;
-        out.height = h;
-        out.getContext('2d').drawImage(sourceCanvas, sx, 0, sw, h, 0, 0, sw, h);
-
-        const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-        const link = document.createElement('a');
-        link.download = `book_${side}_${ts}.jpg`;
-        link.href = out.toDataURL('image/jpeg', 0.92);
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setStatus(`${side === 'left' ? '왼쪽' : '오른쪽'} 페이지 저장 완료 (${sw}×${h}px)`);
+      function updateOrderLabels() {
+        const isLtr = state.order === 'ltr';
+        el('order-label').textContent = isLtr ? '좌→우' : '우→좌';
+        el('review-order-label').textContent = `저장 순서: ${isLtr ? '좌→우' : '우→좌'}`;
+        const base = state.pages.length;
+        el('left-page-badge').textContent = isLtr ? `L · ${base + 1}쪽` : `L · ${base + 2}쪽`;
+        el('right-page-badge').textContent = isLtr ? `R · ${base + 2}쪽` : `R · ${base + 1}쪽`;
+        el('review-left-order').textContent = isLtr ? `#${base + 1}` : `#${base + 2}`;
+        el('review-right-order').textContent = isLtr ? `#${base + 2}` : `#${base + 1}`;
       }
 
-      // 파일 / 기본 카메라 입력
-      fileInput.addEventListener('change', (e) => {
-        loadFile(e.target.files[0], false);
-        e.target.value = '';
-      });
-      nativeCamInput.addEventListener('change', (e) => {
-        closeCameraModal();
-        loadFile(e.target.files[0], true);
-        e.target.value = '';
-      });
+      function applyPreviewFilterClass() {
+        const cls = state.filter === 'original' ? 'filter-original' : state.filter === 'bw' ? 'filter-bw' : 'filter-enhance';
+        videoEl.classList.remove('filter-original', 'filter-enhance', 'filter-bw');
+        staticImgEl.classList.remove('filter-original', 'filter-enhance', 'filter-bw');
+        videoEl.classList.add(cls);
+        staticImgEl.classList.add(cls);
+        el('active-filter-name').textContent = FILTER_NAMES[state.filter];
 
-      // 슬라이더 & 버튼
-      splitSlider.addEventListener('input', () => {
-        splitRatio = parseFloat(splitSlider.value) / 100;
-        updateSplitUI();
-        renderEditor();
-      });
-      resetCenterBtn.addEventListener('click', () => {
-        splitRatio = 0.5;
-        updateSplitUI();
-        renderEditor();
-        setStatus('중심선을 중앙 50.0%로 초기화했습니다.');
-      });
-      rotLeftBtn.addEventListener('click', () => rotateSource(-90));
-      rotRightBtn.addEventListener('click', () => rotateSource(90));
-      saveLeftBtn.addEventListener('click', () => savePart('left'));
-      saveRightBtn.addEventListener('click', () => savePart('right'));
-      saveBothBtn.addEventListener('click', () => {
-        savePart('left');
-        setTimeout(() => savePart('right'), 350);
-      });
-
-      // 편집 캔버스 드래그로 중심선 이동
-      function updateRatioFromPointer(clientX) {
-        const rect = editorCanvas.getBoundingClientRect();
-        if (rect.width <= 0) return;
-        const r = (clientX - rect.left) / rect.width;
-        splitRatio = Math.max(0.1, Math.min(0.9, r));
-        updateSplitUI();
-        renderEditor();
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          const active = btn.dataset.filter === state.filter;
+          btn.className = active
+            ? 'filter-btn px-2.5 py-2 rounded-lg text-xs font-medium border border-sky-400 bg-sky-500/20 text-sky-200 transition text-center lg:text-left'
+            : 'filter-btn px-2.5 py-2 rounded-lg text-xs font-medium border border-white/10 bg-white/5 text-gray-300 hover:text-white transition text-center lg:text-left';
+        });
       }
-      editorCanvas.addEventListener('pointerdown', (e) => {
-        if (!sourceCanvas) return;
-        dragging = true;
-        editorCanvas.setPointerCapture(e.pointerId);
-        updateRatioFromPointer(e.clientX);
-      });
-      editorCanvas.addEventListener('pointermove', (e) => {
-        if (!dragging) return;
-        updateRatioFromPointer(e.clientX);
-      });
-      editorCanvas.addEventListener('pointerup', () => { dragging = false; });
-      editorCanvas.addEventListener('pointercancel', () => { dragging = false; });
 
-      // 가이드 카메라 모달
-      async function openCameraModal() {
-        camModal.classList.add('open');
-        camFallback.classList.remove('show');
-        updateSplitUI();
+      function updateGuideUI(ratio) {
+        const clamped = Math.max(0.2, Math.min(0.8, ratio));
+        state.splitRatio = clamped;
+        const pct = `${(clamped * 100).toFixed(1)}%`;
+        guideLineEl.style.left = pct;
+        guideHitEl.style.left = pct;
+        guidePctEl.textContent = pct;
+      }
 
+      function showOverlays(visible) {
+        [safeFrameEl, guideLineEl, guideHitEl, guidePillEl].forEach(node => {
+          node.classList.toggle('hidden', !visible);
+        });
+        captureBtn.disabled = !visible;
+      }
+
+      function stopCamera() {
+        if (state.stream) {
+          state.stream.getTracks().forEach(t => t.stop());
+          state.stream = null;
+        }
+        state.torchOn = false;
+        torchBtn.disabled = true;
+        torchBtn.classList.add('opacity-60');
+      }
+
+      async function startCamera() {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          camFallbackMsg.textContent = '이 환경에서는 실시간 카메라를 지원하지 않습니다. 아래 버튼으로 기본 카메라 앱을 사용해 주세요.';
-          camFallback.classList.add('show');
+          statusMsgEl.textContent = '이 브라우저는 카메라 접근을 지원하지 않습니다. 사진 업로드나 샘플 책으로 테스트해 주세요.';
+          showToast('카메라 미지원 환경입니다.');
           return;
         }
+        stopCamera();
         try {
-          camStream = await navigator.mediaDevices.getUserMedia({
+          const stream = await navigator.mediaDevices.getUserMedia({
             video: {
               facingMode: { ideal: 'environment' },
-              width: { ideal: 1920 },
-              height: { ideal: 1080 }
+              width: { ideal: 3840 },
+              height: { ideal: 2160 }
             },
             audio: false
           });
-          camVideo.srcObject = camStream;
-          await camVideo.play();
+          state.stream = stream;
+          state.sourceMode = 'camera';
+          videoEl.srcObject = stream;
+          videoEl.classList.remove('hidden');
+          staticImgEl.classList.add('hidden');
+          placeholderEl.classList.add('hidden');
+          showOverlays(true);
+          applyPreviewFilterClass();
+
+          const track = stream.getVideoTracks()[0];
+          const caps = track && track.getCapabilities ? track.getCapabilities() : {};
+          if (caps && caps.torch) {
+            torchBtn.disabled = false;
+            torchBtn.classList.remove('opacity-60');
+          }
+          tryLandscapeLock(true);
+          showToast('후면 카메라가 활성화되었습니다.');
         } catch (err) {
-          camFallbackMsg.textContent = `카메라 권한이 제한되었습니다 (${err.name}). https:// 주소로 접속했는지 확인하거나 아래 버튼으로 기본 카메라 앱을 사용해 주세요.`;
-          camFallback.classList.add('show');
+          statusMsgEl.textContent = '카메라 권한이 거부되었거나 사용할 수 없습니다. 아래 샘플 책 또는 사진 업로드로 바로 테스트할 수 있습니다.';
+          showToast('카메라 권한을 확인해 주세요.');
         }
       }
 
-      function closeCameraModal() {
-        camModal.classList.remove('open');
-        if (camStream) {
-          camStream.getTracks().forEach((t) => t.stop());
-          camStream = null;
+      async function tryLandscapeLock(silent = false) {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          try {
+            await screen.orientation.lock('landscape');
+            if (!silent) showToast('가로모드로 고정했습니다.');
+          } catch (_) {
+            if (!silent) showToast('이 브라우저에서는 기기를 직접 가로로 돌려주세요.');
+          }
+        } else if (!silent) {
+          showToast('기기를 직접 가로로 돌려주세요.');
         }
-        camVideo.srcObject = null;
       }
 
-      openGuideCamBtn.addEventListener('click', openCameraModal);
-      closeCamBtn.addEventListener('click', closeCameraModal);
-      fallbackCloseBtn.addEventListener('click', closeCameraModal);
-      fallbackNativeBtn.addEventListener('click', () => {
-        setTimeout(closeCameraModal, 100);
-      });
-      camResetCenterBtn.addEventListener('click', () => {
-        splitRatio = 0.5;
-        updateSplitUI();
-      });
+      function generateSampleBookSpread() {
+        const w = 1600;
+        const h = 1080;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
 
-      // 촬영 시 중심선(splitRatio)을 그대로 유지
-      captureBtn.addEventListener('click', () => {
-        if (!camVideo.videoWidth || !camVideo.videoHeight) {
-          setStatus('카메라 영상이 아직 준비되지 않았습니다.', true);
+        // Desk backdrop
+        ctx.fillStyle = '#2d333d';
+        ctx.fillRect(0, 0, w, h);
+
+        // Book outer shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(88, 76, w - 160, h - 140);
+
+        // Cover edges
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(76, 62, w - 152, h - 124);
+
+        // Left page base
+        const leftGrad = ctx.createLinearGradient(96, 0, 800, 0);
+        leftGrad.addColorStop(0, '#f3efe4');
+        leftGrad.addColorStop(0.86, '#f6f2e9');
+        leftGrad.addColorStop(1, '#c8c2b4');
+        ctx.fillStyle = leftGrad;
+        ctx.fillRect(96, 78, 704, h - 156);
+
+        // Right page base
+        const rightGrad = ctx.createLinearGradient(800, 0, 1504, 0);
+        rightGrad.addColorStop(0, '#c2bcb0');
+        rightGrad.addColorStop(0.14, '#f6f2e9');
+        rightGrad.addColorStop(1, '#f3efe4');
+        ctx.fillStyle = rightGrad;
+        ctx.fillRect(800, 78, 704, h - 156);
+
+        // Spine crease slightly off-center (~50.5%) to showcase fine-tuning
+        const spineX = 808;
+        const spineGrad = ctx.createLinearGradient(spineX - 24, 0, spineX + 24, 0);
+        spineGrad.addColorStop(0, 'rgba(0,0,0,0)');
+        spineGrad.addColorStop(0.5, 'rgba(0,0,0,0.38)');
+        spineGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = spineGrad;
+        ctx.fillRect(spineX - 24, 78, 48, h - 156);
+
+        // Text helper
+        function drawPageContent(startX, pageNum, title, lines) {
+          ctx.fillStyle = '#64748b';
+          ctx.font = '600 20px sans-serif';
+          ctx.fillText('MODERN WEB SCANNING GUIDE', startX, 146);
+
+          ctx.fillStyle = '#1e293b';
+          ctx.font = '700 34px sans-serif';
+          ctx.fillText(title, startX, 224);
+
+          ctx.fillStyle = '#334155';
+          ctx.font = '400 22px sans-serif';
+          let y = 286;
+          lines.forEach(line => {
+            ctx.fillText(line, startX, y);
+            y += 40;
+          });
+
+          // Small diagram box
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(startX, y + 18, 520, 180);
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(startX, y + 18, 520, 180);
+          ctx.fillStyle = '#0ea5e9';
+          ctx.fillRect(startX + 36, y + 60, 190, 96);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillRect(startX + 294, y + 60, 190, 96);
+          ctx.fillStyle = '#0f172a';
+          ctx.font = '600 18px sans-serif';
+          ctx.fillText('LEFT PAGE', startX + 82, y + 114);
+          ctx.fillText('RIGHT PAGE', startX + 332, y + 114);
+
+          // Footer page number
+          ctx.fillStyle = '#475569';
+          ctx.font = '600 20px monospace';
+          ctx.fillText(String(pageNum), startX + 245, h - 118);
+        }
+
+        drawPageContent(156, 12, '1장. 제본선 정렬의 원리', [
+          '펼쳐진 책을 가로모드로 촬영할 때는',
+          '중앙 세로 가이드선을 책이 접히는 부분에',
+          '정확히 맞추는 것이 가장 중요합니다.',
+          '제본선이 화면 중앙에서 살짝 벗어나더라도',
+          '드래그로 미세조정하면 깔끔하게 분할됩니다.',
+          '모든 이미지 처리는 기기 안에서 진행됩니다.',
+          '서버로 전송되지 않아 빠르고 안전합니다.'
+        ]);
+
+        drawPageContent(868, 13, '2장. 화질 보정과 순서 저장', [
+          '촬영 후 필터 프리셋을 선택해 제본선',
+          '그림자를 완화하고 글자 대비를 높일 수',
+          '있습니다. 일반 서적은 좌→우 순서를,',
+          '만화나 종서는 우→좌 순서를 선택하세요.',
+          '누적된 페이지는 개별 JPG/PNG 파일로',
+          '내려받거나 ZIP으로 한 번에 묶어 저장해',
+          '바로 열람하거나 PDF로 변환할 수 있습니다.'
+        ]);
+
+        return c;
+      }
+
+      function loadImageFromCanvas(canvas) {
+        stopCamera();
+        state.sourceMode = 'image';
+        videoEl.classList.add('hidden');
+        staticImgEl.src = canvas.toDataURL('image/jpeg', 0.94);
+        staticImgEl.classList.remove('hidden');
+        placeholderEl.classList.add('hidden');
+        showOverlays(true);
+        applyPreviewFilterClass();
+        updateGuideUI(0.5);
+        showToast('샘플 책이 로드되었습니다. 셔터 버튼을 눌러 분할해 보세요.');
+      }
+
+      function handleFileUpload(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            stopCamera();
+            state.sourceMode = 'image';
+            videoEl.classList.add('hidden');
+            staticImgEl.src = ev.target.result;
+            staticImgEl.classList.remove('hidden');
+            placeholderEl.classList.add('hidden');
+            showOverlays(true);
+            applyPreviewFilterClass();
+            updateGuideUI(0.5);
+            showToast('사진을 불러왔습니다. 제본선을 맞추고 촬영 버튼을 누르세요.');
+          };
+          img.onerror = () => showToast('이미지를 읽지 못했습니다.');
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // Compute exact image-space split ratio accounting for object-fit: cover / contain
+      function computeSourceSplitRatio() {
+        const stageRect = stageEl.getBoundingClientRect();
+        const guideViewportX = stageRect.left + stageRect.width * state.splitRatio;
+
+        if (state.sourceMode === 'camera' && videoEl.videoWidth > 0) {
+          const vw = videoEl.videoWidth;
+          const vh = videoEl.videoHeight;
+          const cw = stageRect.width;
+          const ch = stageRect.height;
+          const scale = Math.max(cw / vw, ch / vh); // object-fit: cover
+          const renderedW = vw * scale;
+          const offsetX = (renderedW - cw) / 2;
+          const srcX = (guideViewportX - stageRect.left + offsetX) / scale;
+          return Math.max(0.1, Math.min(0.9, srcX / vw));
+        }
+
+        if (state.sourceMode === 'image' && staticImgEl.naturalWidth > 0) {
+          const iw = staticImgEl.naturalWidth;
+          const ih = staticImgEl.naturalHeight;
+          const cw = stageRect.width;
+          const ch = stageRect.height;
+          const scale = Math.min(cw / iw, ch / ih); // object-fit: contain
+          const renderedW = iw * scale;
+          const leftPad = (cw - renderedW) / 2;
+          const srcX = (guideViewportX - stageRect.left - leftPad) / scale;
+          return Math.max(0.1, Math.min(0.9, srcX / iw));
+        }
+
+        return state.splitRatio;
+      }
+
+      function captureCurrentSource() {
+        const c = document.createElement('canvas');
+        const ctx = c.getContext('2d');
+
+        if (state.sourceMode === 'camera' && videoEl.videoWidth > 0) {
+          c.width = videoEl.videoWidth;
+          c.height = videoEl.videoHeight;
+          ctx.drawImage(videoEl, 0, 0, c.width, c.height);
+        } else if (state.sourceMode === 'image' && staticImgEl.naturalWidth > 0) {
+          c.width = staticImgEl.naturalWidth;
+          c.height = staticImgEl.naturalHeight;
+          ctx.drawImage(staticImgEl, 0, 0, c.width, c.height);
+        } else {
           return;
         }
-        const capturedRatio = splitRatio;
-        sourceCanvas = createCanvasFromImage(camVideo, 0);
-        splitRatio = capturedRatio; // 자동 검출 없이 그대로 유지
-        closeCameraModal();
-        updateSplitUI();
-        renderEditor();
-        setStatus(`촬영 완료 (${sourceCanvas.width}×${sourceCanvas.height}px) — 중심선 ${(splitRatio * 100).toFixed(1)}% 그대로 유지`);
+
+        // Flash animation
+        flashEl.classList.remove('hidden');
+        flashEl.classList.remove('flash-overlay');
+        void flashEl.offsetWidth;
+        flashEl.classList.add('flash-overlay');
+
+        const mappedRatio = computeSourceSplitRatio();
+        openReviewModal(c, mappedRatio);
+      }
+
+      function applyCanvasFilter(canvas, filterType) {
+        if (filterType === 'original') return;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const d = imgData.data;
+
+        if (filterType === 'enhance') {
+          // Brighten subtle shadows + boost text contrast slightly
+          for (let i = 0; i < d.length; i += 4) {
+            let r = d[i], g = d[i + 1], b = d[i + 2];
+            r = Math.min(255, Math.max(0, (r - 128) * 1.18 + 140));
+            g = Math.min(255, Math.max(0, (g - 128) * 1.18 + 140));
+            b = Math.min(255, Math.max(0, (b - 128) * 1.18 + 140));
+            d[i] = r;
+            d[i + 1] = g;
+            d[i + 2] = b;
+          }
+        } else if (filterType === 'bw') {
+          // High-contrast crisp grayscale document filter
+          for (let i = 0; i < d.length; i += 4) {
+            const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            const val = lum > 165 ? 255 : lum < 95 ? 0 : Math.min(255, Math.max(0, (lum - 128) * 2.1 + 132));
+            d[i] = d[i + 1] = d[i + 2] = val;
+          }
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      function buildSplitCanvas(srcCanvas, startX, width, filterType) {
+        const out = document.createElement('canvas');
+        out.width = Math.max(1, Math.round(width));
+        out.height = srcCanvas.height;
+        const ctx = out.getContext('2d');
+        ctx.drawImage(srcCanvas, Math.round(startX), 0, out.width, srcCanvas.height, 0, 0, out.width, out.height);
+        applyCanvasFilter(out, filterType);
+        return out;
+      }
+
+      function renderReviewPreviews() {
+        if (!state.pendingCapture) return;
+        const { canvas, splitRatio, filter } = state.pendingCapture;
+
+        const pct = `${(splitRatio * 100).toFixed(1)}%`;
+        reviewPctEl.textContent = pct;
+
+        // Position review guide relative to rendered canvas inside wrapper
+        const wrapRect = reviewSourceWrap.getBoundingClientRect();
+        const cRect = reviewSourceCanvas.getBoundingClientRect();
+        const leftOffset = cRect.left - wrapRect.left + cRect.width * splitRatio;
+        reviewGuideLine.style.left = `${leftOffset}px`;
+        reviewGuideHit.style.left = `${leftOffset}px`;
+
+        const splitX = Math.round(canvas.width * splitRatio);
+        const leftC = buildSplitCanvas(canvas, 0, splitX, filter);
+        const rightC = buildSplitCanvas(canvas, splitX, canvas.width - splitX, filter);
+
+        reviewLeftCanvas.width = leftC.width;
+        reviewLeftCanvas.height = leftC.height;
+        reviewLeftCanvas.getContext('2d').drawImage(leftC, 0, 0);
+
+        reviewRightCanvas.width = rightC.width;
+        reviewRightCanvas.height = rightC.height;
+        reviewRightCanvas.getContext('2d').drawImage(rightC, 0, 0);
+
+        document.querySelectorAll('.review-filter-btn').forEach(btn => {
+          const active = btn.dataset.reviewFilter === filter;
+          btn.className = active
+            ? 'review-filter-btn px-2.5 py-1 rounded-lg text-xs border border-sky-400 bg-sky-500/20 text-sky-200'
+            : 'review-filter-btn px-2.5 py-1 rounded-lg text-xs border border-white/10 bg-white/5 text-gray-300';
+        });
+        updateOrderLabels();
+      }
+
+      function openReviewModal(srcCanvas, ratio) {
+        state.pendingCapture = {
+          canvas: srcCanvas,
+          splitRatio: Math.max(0.2, Math.min(0.8, ratio)),
+          filter: state.filter
+        };
+        reviewSourceCanvas.width = srcCanvas.width;
+        reviewSourceCanvas.height = srcCanvas.height;
+        reviewSourceCanvas.getContext('2d').drawImage(srcCanvas, 0, 0);
+        reviewModal.classList.remove('hidden');
+        // Wait one frame for layout measurements
+        requestAnimationFrame(() => renderReviewPreviews());
+      }
+
+      function closeReviewModal() {
+        reviewModal.classList.add('hidden');
+        state.pendingCapture = null;
+      }
+
+      function makeThumbnail(canvas, maxWidth = 360) {
+        const scale = Math.min(1, maxWidth / canvas.width);
+        const t = document.createElement('canvas');
+        t.width = Math.max(1, Math.round(canvas.width * scale));
+        t.height = Math.max(1, Math.round(canvas.height * scale));
+        t.getContext('2d').drawImage(canvas, 0, 0, t.width, t.height);
+        return t.toDataURL('image/jpeg', 0.78);
+      }
+
+      function savePendingCapture() {
+        if (!state.pendingCapture) return;
+        const { canvas, splitRatio, filter } = state.pendingCapture;
+        const splitX = Math.round(canvas.width * splitRatio);
+        const leftC = buildSplitCanvas(canvas, 0, splitX, filter);
+        const rightC = buildSplitCanvas(canvas, splitX, canvas.width - splitX, filter);
+
+        const pair = state.order === 'ltr'
+          ? [{ c: leftC, side: 'L' }, { c: rightC, side: 'R' }]
+          : [{ c: rightC, side: 'R' }, { c: leftC, side: 'L' }];
+
+        const format = el('export-format').value || 'image/jpeg';
+        const now = Date.now();
+        pair.forEach((item, idx) => {
+          state.pages.push({
+            id: `${now}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+            dataUrl: item.c.toDataURL(format, format === 'image/jpeg' ? 0.92 : undefined),
+            mime: format,
+            thumbUrl: makeThumbnail(item.c),
+            filter,
+            side: item.side,
+            width: item.c.width,
+            height: item.c.height
+          });
+        });
+
+        closeReviewModal();
+        updateGalleryUI();
+        updateOrderLabels();
+        showToast('좌·우 2페이지가 보관함에 저장되었습니다.');
+      }
+
+      function updateCounts() {
+        const count = state.pages.length;
+        el('header-count').textContent = String(count);
+        el('side-count').textContent = String(count);
+        el('gallery-total').textContent = String(count);
+        el('btn-clear-all').disabled = count === 0;
+        el('btn-download-zip').disabled = count === 0;
+
+        const thumbWrap = el('last-thumb');
+        if (count > 0) {
+          const last = state.pages[count - 1];
+          thumbWrap.innerHTML = `<img src="${last.thumbUrl}" alt="최근 스캔" class="w-full h-full object-cover" />`;
+        } else {
+          thumbWrap.innerHTML = '<i data-lucide="file-image" class="w-4 h-4"></i>';
+          refreshIcons();
+        }
+      }
+
+      function downloadDataUrl(dataUrl, filename) {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+
+      function renderGalleryGrid() {
+        const grid = el('gallery-grid');
+        const empty = el('gallery-empty');
+        if (state.pages.length === 0) {
+          grid.classList.add('hidden');
+          empty.classList.remove('hidden');
+          grid.innerHTML = '';
+          return;
+        }
+        empty.classList.add('hidden');
+        grid.classList.remove('hidden');
+
+        const prefix = getSafePrefix();
+        const ext = el('export-format').value === 'image/png' ? 'png' : 'jpg';
+
+        grid.innerHTML = state.pages.map((p, i) => `
+          <article class="bg-[#121723] border border-white/10 rounded-xl overflow-hidden flex flex-col">
+            <div class="relative aspect-[3/4] bg-black overflow-hidden">
+              <img src="${p.thumbUrl}" alt="페이지 ${i + 1}" class="w-full h-full object-contain" />
+              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-black/75 border border-white/15 text-[10px] font-mono text-white">${pad3(i + 1)} · ${p.side}</span>
+              <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/75 text-[10px] text-sky-300">${FILTER_NAMES[p.filter] || ''}</span>
+            </div>
+            <div class="p-2 flex items-center justify-between gap-1 bg-[#0f131c]">
+              <div class="flex items-center gap-1">
+                <button type="button" data-move-left="${p.id}" class="p-1 rounded bg-white/5 hover:bg-white/15 text-gray-300 disabled:opacity-30" ${i === 0 ? 'disabled' : ''} title="앞으로 이동">
+                  <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-move-right="${p.id}" class="p-1 rounded bg-white/5 hover:bg-white/15 text-gray-300 disabled:opacity-30" ${i === state.pages.length - 1 ? 'disabled' : ''} title="뒤로 이동">
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-dl="${p.id}" data-fname="${prefix}_${pad3(i + 1)}.${ext}" class="p-1 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-300" title="개별 다운로드">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-del="${p.id}" class="p-1 rounded bg-white/5 hover:bg-red-500/25 text-gray-400 hover:text-red-300" title="삭제">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        refreshIcons();
+      }
+
+      function updateGalleryUI() {
+        updateCounts();
+        renderGalleryGrid();
+      }
+
+      function switchTab(tab) {
+        state.tab = tab;
+        const isCam = tab === 'camera';
+        el('view-camera').classList.toggle('hidden', !isCam);
+        el('view-gallery').classList.toggle('hidden', isCam);
+        el('view-gallery').classList.toggle('flex', !isCam);
+
+        el('tab-camera').className = isCam
+          ? 'px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500 text-white transition flex items-center gap-1.5'
+          : 'px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white transition flex items-center gap-1.5';
+        el('tab-gallery').className = !isCam
+          ? 'px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500 text-white transition flex items-center gap-1.5'
+          : 'px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white transition flex items-center gap-1.5';
+
+        if (!isCam) updateGalleryUI();
+      }
+
+      async function downloadAllAsZip() {
+        if (state.pages.length === 0) return;
+        if (!window.JSZip) {
+          showToast('ZIP 라이브러리를 불러오지 못했습니다. 개별 저장을 이용해 주세요.');
+          return;
+        }
+        const btn = el('btn-download-zip');
+        const label = el('zip-btn-label');
+        btn.disabled = true;
+        label.textContent = '압축 중...';
+        try {
+          const zip = new window.JSZip();
+          const prefix = getSafePrefix();
+          const ext = el('export-format').value === 'image/png' ? 'png' : 'jpg';
+          state.pages.forEach((p, idx) => {
+            const base64 = p.dataUrl.split(',')[1];
+            zip.file(`${prefix}_${pad3(idx + 1)}.${ext}`, base64, { base64: true });
+          });
+          const blob = await zip.generateAsync({ type: 'blob' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `${prefix}_${state.pages.length}pages.zip`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast(`${state.pages.length}페이지를 ZIP으로 저장했습니다.`);
+        } catch (err) {
+          showToast('ZIP 생성 중 오류가 발생했습니다.');
+        } finally {
+          btn.disabled = state.pages.length === 0;
+          label.textContent = 'ZIP 일괄 저장';
+        }
+      }
+
+      // Pointer drag helper for live camera guide line
+      let draggingLive = false;
+      guideHitEl.addEventListener('pointerdown', (e) => {
+        draggingLive = true;
+        guideHitEl.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      guideHitEl.addEventListener('pointermove', (e) => {
+        if (!draggingLive) return;
+        const rect = stageEl.getBoundingClientRect();
+        const ratio = (e.clientX - rect.left) / rect.width;
+        updateGuideUI(ratio);
+      });
+      guideHitEl.addEventListener('pointerup', () => { draggingLive = false; });
+      guideHitEl.addEventListener('pointercancel', () => { draggingLive = false; });
+
+      // Pointer drag helper for review modal guide line
+      let draggingReview = false;
+      reviewGuideHit.addEventListener('pointerdown', (e) => {
+        draggingReview = true;
+        reviewGuideHit.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      reviewGuideHit.addEventListener('pointermove', (e) => {
+        if (!draggingReview || !state.pendingCapture) return;
+        const cRect = reviewSourceCanvas.getBoundingClientRect();
+        if (cRect.width <= 0) return;
+        const ratio = Math.max(0.2, Math.min(0.8, (e.clientX - cRect.left) / cRect.width));
+        state.pendingCapture.splitRatio = ratio;
+        renderReviewPreviews();
+      });
+      reviewGuideHit.addEventListener('pointerup', () => { draggingReview = false; });
+      reviewGuideHit.addEventListener('pointercancel', () => { draggingReview = false; });
+
+      // Gallery delegated actions
+      el('gallery-grid').addEventListener('click', (e) => {
+        const dlBtn = e.target.closest('[data-dl]');
+        if (dlBtn) {
+          const page = state.pages.find(p => p.id === dlBtn.dataset.dl);
+          if (page) downloadDataUrl(page.dataUrl, dlBtn.dataset.fname);
+          return;
+        }
+        const delBtn = e.target.closest('[data-del]');
+        if (delBtn) {
+          state.pages = state.pages.filter(p => p.id !== delBtn.dataset.del);
+          updateGalleryUI();
+          updateOrderLabels();
+          showToast('페이지를 삭제했습니다.');
+          return;
+        }
+        const leftBtn = e.target.closest('[data-move-left]');
+        if (leftBtn) {
+          const idx = state.pages.findIndex(p => p.id === leftBtn.dataset.moveLeft);
+          if (idx > 0) {
+            [state.pages[idx - 1], state.pages[idx]] = [state.pages[idx], state.pages[idx - 1]];
+            updateGalleryUI();
+          }
+          return;
+        }
+        const rightBtn = e.target.closest('[data-move-right]');
+        if (rightBtn) {
+          const idx = state.pages.findIndex(p => p.id === rightBtn.dataset.moveRight);
+          if (idx >= 0 && idx < state.pages.length - 1) {
+            [state.pages[idx], state.pages[idx + 1]] = [state.pages[idx + 1], state.pages[idx]];
+            updateGalleryUI();
+          }
+        }
       });
 
-      updateSplitUI();
-      updateButtons(false);
-    });
+      // Bind UI Controls
+      el('tab-camera').addEventListener('click', () => switchTab('camera'));
+      el('tab-gallery').addEventListener('click', () => switchTab('gallery'));
+      el('btn-open-gallery').addEventListener('click', () => switchTab('gallery'));
+      el('btn-go-camera').addEventListener('click', () => switchTab('camera'));
+
+      el('btn-start-camera').addEventListener('click', startCamera);
+      el('btn-load-sample').addEventListener('click', () => loadImageFromCanvas(generateSampleBookSpread()));
+      el('btn-sample-side').addEventListener('click', () => loadImageFromCanvas(generateSampleBookSpread()));
+      el('file-upload').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleFileUpload(file);
+        e.target.value = '';
+      });
+
+      el('btn-reset-guide').addEventListener('click', () => updateGuideUI(0.5));
+      el('btn-capture').addEventListener('click', captureCurrentSource);
+
+      el('btn-order-toggle').addEventListener('click', () => {
+        state.order = state.order === 'ltr' ? 'rtl' : 'ltr';
+        updateOrderLabels();
+        showToast(`저장 순서: ${state.order === 'ltr' ? '좌→우 (일반 서적)' : '우→좌 (종서·만화)'}`);
+      });
+      el('btn-review-order').addEventListener('click', () => {
+        state.order = state.order === 'ltr' ? 'rtl' : 'ltr';
+        updateOrderLabels();
+      });
+
+      el('btn-lock-landscape').addEventListener('click', () => tryLandscapeLock(false));
+      el('btn-dismiss-portrait').addEventListener('click', () => {
+        el('portrait-hint').style.setProperty('display', 'none', 'important');
+      });
+
+      el('btn-torch').addEventListener('click', async () => {
+        if (!state.stream) return;
+        const track = state.stream.getVideoTracks()[0];
+        if (!track || !track.applyConstraints) return;
+        try {
+          state.torchOn = !state.torchOn;
+          await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
+          torchBtn.classList.toggle('bg-amber-400/25', state.torchOn);
+          torchBtn.classList.toggle('text-amber-300', state.torchOn);
+          showToast(state.torchOn ? '플래시 켜짐' : '플래시 꺼짐');
+        } catch (_) {
+          showToast('이 기기는 플래시 제어를 지원하지 않습니다.');
+        }
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          applyPreviewFilterClass();
+        });
+      });
+
+      document.querySelectorAll('.review-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!state.pendingCapture) return;
+          state.pendingCapture.filter = btn.dataset.reviewFilter;
+          renderReviewPreviews();
+        });
+      });
+
+      el('btn-review-close').addEventListener('click', closeReviewModal);
+      el('btn-review-retake').addEventListener('click', closeReviewModal);
+      el('btn-review-save').addEventListener('click', savePendingCapture);
+
+      el('btn-clear-all').addEventListener('click', () => el('confirm-modal').classList.remove('hidden'));
+      el('btn-confirm-cancel').addEventListener('click', () => el('confirm-modal').classList.add('hidden'));
+      el('btn-confirm-ok').addEventListener('click', () => {
+        state.pages = [];
+        el('confirm-modal').classList.add('hidden');
+        updateGalleryUI();
+        updateOrderLabels();
+        showToast('보관함을 비웠습니다.');
+      });
+
+      el('btn-download-zip').addEventListener('click', downloadAllAsZip);
+      el('file-prefix').addEventListener('input', () => {
+        if (state.tab === 'gallery') renderGalleryGrid();
+      });
+      el('export-format').addEventListener('change', () => {
+        if (state.tab === 'gallery') renderGalleryGrid();
+      });
+
+      window.addEventListener('resize', () => {
+        if (!reviewModal.classList.contains('hidden')) {
+          renderReviewPreviews();
+        }
+      });
+
+      // Init
+      refreshIcons();
+      updateOrderLabels();
+      applyPreviewFilterClass();
+      updateGuideUI(0.5);
+    })();
   </script>
 </body>
 </html>
