@@ -3,547 +3,225 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>책 접힘선 자동 분할기</title>
+  <title>책 중심선 분할기</title>
   <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --surface-dark: #1e293b;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --text-muted: #475569;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --camera: #0f172a;
-      --camera-hover: #1e293b;
-      --accent: #facc15;
-      --accent-dark: #ca8a04;
-      --success: #059669;
-      --success-hover: #047857;
-      --danger: #dc2626;
-      --radius: 16px;
-      --radius-sm: 10px;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Malgun Gothic", sans-serif;
-      background: #f1f5f9;
-      color: var(--text);
-      line-height: 1.5;
-      padding: 12px 12px 56px;
-      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: #111827;
+      color: #f9fafb;
+      min-height: 100vh;
+      padding: 12px;
     }
-
     .container {
-      width: 100%;
-      max-width: 980px;
+      max-width: 720px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
-
-    .hidden {
-      display: none !important;
+    header {
+      text-align: center;
+      padding: 8px 4px;
     }
-
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
-    }
-
-    /* 헤더 */
-    .header-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    header h1 {
+      font-size: 1.2rem;
+      color: #facc15;
       margin-bottom: 4px;
     }
-
-    .header-sub {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-      margin-bottom: 12px;
+    header p {
+      font-size: 0.85rem;
+      color: #9ca3af;
     }
-
-    .action-bar {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    @media (min-width: 680px) {
-      .action-bar {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      min-height: 44px;
-      padding: 10px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.86rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-      transition: transform 0.08s ease, background-color 0.15s ease;
+    .status {
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      color: #e5e7eb;
       text-align: center;
     }
-
-    .btn:active {
-      transform: scale(0.97);
+    .status.error {
+      border-color: #ef4444;
+      color: #fca5a5;
+      background: #450a0a;
     }
-
-    .btn-guide-cam {
-      background: var(--camera);
-      color: #fef08a;
-      border-color: #334155;
-    }
-    .btn-guide-cam:hover { background: var(--camera-hover); }
-
-    .btn-native-cam {
-      background: #1e293b;
-      color: #ffffff;
-    }
-    .btn-native-cam:hover { background: #334155; }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-
-    .btn-sample {
-      background: #fef3c7;
-      color: #92400e;
-      border-color: #fcd34d;
-    }
-    .btn-sample:hover { background: #fde68a; }
-
-    .btn-success {
-      background: var(--success);
-      color: #ffffff;
-    }
-    .btn-success:hover { background: var(--success-hover); }
-
-    .btn-amber {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: #eab308;
-    }
-    .btn-amber:hover { background: #eab308; }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #ffffff;
-    }
-    .btn-danger:hover { background: #b91c1c; }
-
-    .btn-outline {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border);
-    }
-    .btn-outline:hover { background: var(--surface-alt); }
-
-    .btn-dark {
-      background: #1e293b;
-      color: #f8fafc;
-      border-color: #334155;
-    }
-    .btn-dark:hover { background: #334155; }
-
-    .btn-sm {
-      min-height: 36px;
-      padding: 6px 11px;
-      font-size: 0.78rem;
-      border-radius: 8px;
-    }
-
-    /* 회전 옵션 바 */
-    .option-bar {
-      margin-top: 12px;
-      padding: 10px 12px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.83rem;
-    }
-
-    .checkbox-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .checkbox-label input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    .direction-select {
-      padding: 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
-      color: var(--text);
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* 상태 알림 바 */
-    .status-bar {
-      margin-top: 10px;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 0.82rem;
-      font-weight: 600;
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      word-break: break-word;
-    }
-
-    .status-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-      flex-shrink: 0;
-    }
-
-    .status-bar.success {
-      background: #ecfdf5;
-      color: #065f46;
-      border-color: #a7f3d0;
-    }
-
-    .status-bar.error {
-      background: #fef2f2;
-      color: #991b1b;
-      border-color: #fecaca;
-    }
-
-    .status-bar.loading {
-      background: #fffbeb;
-      color: #92400e;
-      border-color: #fde68a;
-    }
-
-    /* 편집 섹션 */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .toolbar-title {
-      font-size: 0.96rem;
-      font-weight: 800;
-    }
-
-    .toolbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .editor-stage {
-      width: 100%;
-      background: #0f172a;
-      border-radius: var(--radius-sm);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 220px;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    #editorCanvas {
-      max-width: 100%;
-      width: 100%;
-      height: auto;
-      display: block;
-      cursor: ew-resize;
-      touch-action: none;
-    }
-
-    .controls-panel {
-      margin-top: 10px;
-      padding: 10px 12px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
+    .card {
+      background: #1f2937;
+      border: 1px solid #374151;
+      border-radius: 12px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+    button, .btn-label {
+      appearance: none;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #374151;
+      color: #f9fafb;
+      transition: background 0.15s;
+    }
+    button:active, .btn-label:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: #facc15; color: #111827; }
+    .btn-primary:hover { background: #eab308; }
+    .btn-success { background: #10b981; color: #06281e; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    input[type="file"] { display: none; }
 
-    .info-row {
+    .options {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--text-muted);
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      color: #d1d5db;
+    }
+    .options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    select {
+      background: #111827;
+      color: #f9fafb;
+      border: 1px solid #4b5563;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.85rem;
     }
 
-    .info-row strong {
-      color: var(--text);
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #0b0f19;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 200px;
+      border: 1px dashed #374151;
+    }
+    #editorCanvas {
+      max-width: 100%;
+      max-height: 60vh;
+      display: none;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+    .empty-hint {
+      color: #6b7280;
+      font-size: 0.9rem;
+      padding: 24px;
+      text-align: center;
     }
 
     .slider-row {
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
-      font-size: 0.82rem;
-      font-weight: 700;
+      font-size: 0.85rem;
     }
-
     .slider-row input[type="range"] {
       flex: 1;
-      min-width: 140px;
-      height: 26px;
-      accent-color: var(--accent-dark);
-      cursor: pointer;
+      accent-color: #facc15;
     }
-
-    .legend-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    .legend-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .swatch-line {
-      width: 16px;
-      height: 3px;
-      display: inline-block;
-      border-radius: 2px;
-    }
-
-    /* 미리보기 */
-    .preview-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    @media (max-width: 600px) {
-      .preview-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .preview-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .preview-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.85rem;
+    .badge {
+      background: #111827;
+      border: 1px solid #4b5563;
+      color: #facc15;
+      padding: 3px 8px;
+      border-radius: 999px;
       font-weight: 700;
+      font-size: 0.8rem;
+      min-width: 58px;
+      text-align: center;
     }
 
-    .preview-wrap {
-      background: #e2e8f0;
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 120px;
-    }
-
-    .preview-wrap canvas {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .download-footer {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    /* ===================== 가이드 카메라 모달 ===================== */
+    /* 가이드 카메라 모달 */
     .cam-modal {
       position: fixed;
       inset: 0;
-      z-index: 9999;
-      background: #000000;
+      background: #000;
+      z-index: 999;
       display: none;
       flex-direction: column;
     }
-
-    .cam-modal.open {
-      display: flex;
-    }
-
+    .cam-modal.open { display: flex; }
     .cam-topbar {
       position: relative;
-      z-index: 20;
-      background: rgba(15, 23, 42, 0.9);
-      color: #ffffff;
-      padding: 10px 14px;
+      z-index: 2;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      background: rgba(0, 0, 0, 0.72);
+      gap: 8px;
     }
-
-    .cam-guide-msg {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #fef08a;
-    }
-
-    .cam-main {
-      position: relative;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
     .cam-stage {
       position: relative;
       flex: 1;
-      background: #09090b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       overflow: hidden;
+      background: #000;
     }
-
-    #cameraVideo {
+    #camVideo {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
-
-    .cam-overlay {
+    .cam-guide {
       position: absolute;
-      inset: 0;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      border-left: 3px dashed #facc15;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.9);
       pointer-events: none;
+      z-index: 3;
     }
-
-    .cam-search-band {
+    .cam-guide-tag {
       position: absolute;
-      top: 0;
-      bottom: 0;
-      background: rgba(250, 204, 21, 0.16);
-      border-left: 1px solid rgba(250, 204, 21, 0.55);
-      border-right: 1px solid rgba(250, 204, 21, 0.55);
-    }
-
-    .cam-center-line {
-      position: absolute;
-      top: 0;
-      bottom: 0;
+      top: 12px;
       left: 50%;
       transform: translateX(-50%);
-      border-left: 2.5px dashed #facc15;
-      box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
-    }
-
-    .cam-center-badge {
-      position: absolute;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #facc15;
-      color: #0f172a;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 10px;
+      background: rgba(0, 0, 0, 0.75);
+      color: #facc15;
+      border: 1px solid #facc15;
+      padding: 4px 10px;
       border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
       white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 4;
     }
-
     .cam-fallback {
       position: absolute;
       inset: 0;
-      z-index: 30;
-      background: rgba(9, 9, 11, 0.96);
-      color: #ffffff;
+      z-index: 5;
+      background: rgba(0, 0, 0, 0.9);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -552,966 +230,419 @@
       padding: 24px;
       gap: 12px;
     }
-
-    .cam-fallback.open {
-      display: flex;
-    }
-
-    .cam-fallback h3 {
-      font-size: 1.08rem;
-      font-weight: 800;
-    }
-
+    .cam-fallback.show { display: flex; }
     .cam-fallback p {
-      font-size: 0.86rem;
-      color: #cbd5e1;
-      max-width: 420px;
+      color: #d1d5db;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      max-width: 320px;
     }
-
-    .cam-controls {
+    .cam-bottom {
       position: relative;
-      z-index: 20;
-      background: rgba(15, 23, 42, 0.94);
-      padding: 14px 18px;
+      z-index: 2;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      color: #cbd5e1;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .shutter-btn {
-      width: 66px;
-      height: 66px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 4px solid #facc15;
-      display: flex;
-      align-items: center;
       justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      background: rgba(0, 0, 0, 0.75);
     }
-
-    .shutter-btn:active {
-      transform: scale(0.94);
-    }
-
-    .shutter-inner {
-      width: 50px;
-      height: 50px;
+    .shutter-btn {
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
-      border: 1.5px solid #cbd5e1;
-      background: #ffffff;
-    }
-
-    /* 가로 모드: 우측 세로 컨트롤 바 */
-    @media (orientation: landscape) {
-      .cam-main {
-        flex-direction: row;
-      }
-      .cam-controls {
-        flex-direction: column;
-        justify-content: center;
-        width: 108px;
-        gap: 20px;
-        text-align: center;
-        border-left: 1px solid rgba(255, 255, 255, 0.12);
-      }
+      background: #facc15;
+      border: 4px solid #fff;
+      color: #111827;
+      font-weight: 800;
+      font-size: 0.85rem;
     }
   </style>
 </head>
 <body>
-  <!-- 파일 및 기본 카메라 네이티브 입력 -->
-  <input id="nativeCamInput" type="file" accept="image/*" capture="environment" class="sr-only" />
-  <input id="fileInput" type="file" accept="image/*" class="sr-only" />
-
-  <!-- 풀스크린 가이드 카메라 모달 -->
-  <div id="cameraModal" class="cam-modal" role="dialog" aria-modal="true" aria-label="가이드 카메라 촬영">
-    <div class="cam-topbar">
-      <span class="cam-guide-msg">책의 접히는 부분을 가운데 수직선에 맞추세요</span>
-      <button id="btnCloseCamera" type="button" class="btn btn-danger btn-sm">닫기</button>
-    </div>
-
-    <div class="cam-main">
-      <div class="cam-stage">
-        <video id="cameraVideo" autoplay playsinline muted></video>
-
-        <div class="cam-overlay">
-          <div id="camSearchBand" class="cam-search-band" style="left:40%;width:20%;"></div>
-          <div class="cam-center-line"></div>
-          <div class="cam-center-badge">중앙 수직선 · 탐색 <span id="camBandBadge">±10%</span></div>
-        </div>
-
-        <!-- 실시간 카메라 권한 차단/미지원 폴백 -->
-        <div id="cameraFallback" class="cam-fallback">
-          <div style="font-size:2.4rem;">📷</div>
-          <h3>실시간 카메라를 열 수 없습니다</h3>
-          <p id="cameraFallbackMsg">현재 환경에서는 실시간 카메라 접근이 제한됩니다. 아래 버튼을 눌러 기본 카메라 앱으로 촬영해 주세요.</p>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:4px;">
-            <label for="nativeCamInput" class="btn btn-amber">기본 카메라 앱으로 촬영하기</label>
-            <button id="btnFallbackClose" type="button" class="btn btn-dark">닫기</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="camControlsBar" class="cam-controls">
-        <div>탐색 폭<br /><strong id="camControlsBandText" style="color:#facc15;">±10%</strong></div>
-        <button id="btnShutter" type="button" class="shutter-btn" aria-label="촬영">
-          <span class="shutter-inner"></span>
-        </button>
-        <label for="nativeCamInput" class="btn btn-dark btn-sm">기본 카메라</label>
-      </div>
-    </div>
-  </div>
-
-  <!-- 메인 앱 영역 -->
   <div class="container">
-    <!-- 1. 상단 컨트롤 -->
-    <header class="card">
-      <h1 class="header-title">📖 책 접힘선 자동 분할기</h1>
-      <p class="header-sub">가운데 수직선 좌우에서 실제 책이 접히는 선을 자동으로 찾아 좌·우 2장으로 깔끔하게 분할합니다.</p>
-
-      <div class="action-bar">
-        <button id="btnGuideCamera" type="button" class="btn btn-guide-cam">🎯 가이드 카메라 촬영</button>
-        <label for="nativeCamInput" class="btn btn-native-cam">📷 기본 카메라 촬영</label>
-        <label for="fileInput" class="btn btn-primary">📂 이미지 불러오기</label>
-        <button id="btnSample" type="button" class="btn btn-sample">📖 샘플 책 이미지</button>
-      </div>
-
-      <!-- 기본 카메라 자동 90° 회전 설정 -->
-      <div class="option-bar">
-        <label class="checkbox-label">
-          <input id="chkAutoRotate" type="checkbox" checked />
-          <span>기본 카메라 촬영 시 자동 90° 회전</span>
-        </label>
-        <select id="selectRotateDir" class="direction-select" aria-label="자동 회전 방향">
-          <option value="90" selected>시계방향 +90°</option>
-          <option value="-90">반시계방향 -90°</option>
-        </select>
-      </div>
-
-      <!-- 상태 알림 바 -->
-      <div id="statusBar" class="status-bar" role="status" aria-live="polite">
-        <span class="status-dot"></span>
-        <span id="statusText">준비 완료 — 카메라로 촬영하거나 이미지를 불러오세요.</span>
-      </div>
+    <header>
+      <h1>책 중심선 분할기</h1>
+      <p>촬영할 때 맞춘 가운데 수직선을 그대로 유지하여 좌·우 2장으로 분할합니다.</p>
     </header>
 
-    <!-- 2. 접힘선 확인 및 수동 미세 조정 -->
-    <section id="editorSection" class="card hidden">
-      <div class="toolbar">
-        <span class="toolbar-title">접힘선 검출 및 미세 조정</span>
-        <div class="toolbar-actions">
-          <button id="btnRotateCCW" type="button" class="btn btn-outline btn-sm">↺ 90° 회전</button>
-          <button id="btnRotateCW" type="button" class="btn btn-outline btn-sm">↻ 90° 회전</button>
-          <button id="btnToggleGuide" type="button" class="btn btn-outline btn-sm">가이드선 ON</button>
-          <button id="btnRedetect" type="button" class="btn btn-amber btn-sm">접힘선 다시 찾기</button>
-        </div>
+    <div id="statusBar" class="status">준비됨 — 카메라 촬영 또는 이미지를 불러오세요.</div>
+
+    <div class="card">
+      <div class="btn-row">
+        <button id="openGuideCamBtn" class="btn-primary">🎯 가이드 카메라 촬영</button>
+        <label class="btn-label" for="nativeCamInput">📷 기본 카메라 촬영</label>
+        <input id="nativeCamInput" type="file" accept="image/*" capture="environment" />
+        <label class="btn-label" for="fileInput">📁 이미지 업로드</label>
+        <input id="fileInput" type="file" accept="image/*" />
       </div>
 
-      <div class="editor-stage">
+      <div class="options">
+        <label>
+          <input id="autoRotateChk" type="checkbox" checked />
+          기본 카메라 촬영 시 자동 90° 회전
+        </label>
+        <select id="autoRotateDir" aria-label="회전 방향">
+          <option value="90" selected>시계방향 (+90°)</option>
+          <option value="-90">반시계방향 (-90°)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="canvas-wrap">
+        <div id="emptyHint" class="empty-hint">아직 불러온 이미지가 없습니다.</div>
         <canvas id="editorCanvas"></canvas>
       </div>
 
-      <div class="controls-panel">
-        <div class="info-row">
-          <span>원본 크기: <strong id="imgDimText">0 × 0 px</strong></span>
-          <span>접힘선 상/하: <strong id="foldPosText">50.0% / 50.0%</strong></span>
-        </div>
-
-        <div class="slider-row">
-          <span>탐색 폭 (±%)</span>
-          <input id="searchBandSlider" type="range" min="3" max="20" step="1" value="10" aria-label="탐색 폭 슬라이더" />
-          <strong id="searchBandValue" style="min-width:44px;text-align:right;color:var(--accent-dark);">±10%</strong>
-        </div>
-
-        <div class="slider-row">
-          <span>전체 수동 이동</span>
-          <input id="manualShiftSlider" type="range" min="10" max="90" step="0.5" value="50" aria-label="접힘선 수동 이동 슬라이더" />
-          <strong id="manualShiftValue" style="min-width:44px;text-align:right;">50%</strong>
-        </div>
-
-        <div class="legend-row">
-          <span class="legend-chip"><span class="swatch-line" style="background:#facc15;"></span>검출된 접힘선 (상·하 원형 핸들 드래그 가능)</span>
-          <span class="legend-chip"><span class="swatch-line" style="border-top:2px dashed #94a3b8;background:none;height:0;"></span>중앙 기준선 (50%)</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. 분할 미리보기 및 저장 -->
-    <section id="previewSection" class="card hidden">
-      <div class="toolbar">
-        <span class="toolbar-title">접힘선 기준 2장 분할 미리보기</span>
-        <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">원본 해상도 유지 · JPG (품질 0.92)</span>
+      <div class="slider-row">
+        <span>중심선 위치</span>
+        <input id="splitSlider" type="range" min="10" max="90" step="0.1" value="50" />
+        <span id="splitBadge" class="badge">50.0%</span>
       </div>
 
-      <div class="preview-grid">
-        <div class="preview-box">
-          <div class="preview-head">
-            <span id="leftDimLabel">왼쪽 페이지</span>
-            <button id="btnSaveLeft" type="button" class="btn btn-outline btn-sm">왼쪽 저장 (JPG)</button>
-          </div>
-          <div class="preview-wrap">
-            <canvas id="leftPreviewCanvas"></canvas>
-          </div>
-        </div>
-
-        <div class="preview-box">
-          <div class="preview-head">
-            <span id="rightDimLabel">오른쪽 페이지</span>
-            <button id="btnSaveRight" type="button" class="btn btn-outline btn-sm">오른쪽 저장 (JPG)</button>
-          </div>
-          <div class="preview-wrap">
-            <canvas id="rightPreviewCanvas"></canvas>
-          </div>
-        </div>
+      <div class="btn-row">
+        <button id="rotLeftBtn" disabled>↺ 90°</button>
+        <button id="rotRightBtn" disabled>↻ 90°</button>
+        <button id="resetCenterBtn" disabled>중앙 50% 초기화</button>
       </div>
 
-      <div class="download-footer">
-        <span style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">기울어진 접힘선도 반대쪽 페이지가 섞이지 않도록 깔끔하게 클리핑해 저장합니다.</span>
-        <button id="btnSaveBoth" type="button" class="btn btn-success">💾 2장 모두 저장</button>
+      <div class="btn-row">
+        <button id="saveLeftBtn" disabled>왼쪽 저장</button>
+        <button id="saveRightBtn" disabled>오른쪽 저장</button>
+        <button id="saveBothBtn" class="btn-success" disabled>2장 모두 저장</button>
       </div>
-    </section>
+    </div>
+  </div>
+
+  <!-- 실시간 가이드 카메라 모달 -->
+  <div id="camModal" class="cam-modal">
+    <div class="cam-topbar">
+      <span style="color:#facc15;font-weight:700;font-size:0.9rem;">책 접히는 부분을 노란 선에 맞추세요</span>
+      <div style="display:flex;gap:6px;">
+        <button id="camResetCenterBtn" style="padding:6px 10px;font-size:0.8rem;">중앙 50%</button>
+        <button id="closeCamBtn" class="btn-danger" style="padding:6px 10px;font-size:0.8rem;">닫기</button>
+      </div>
+    </div>
+
+    <div class="cam-stage">
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div id="camGuideLine" class="cam-guide"></div>
+      <div id="camGuideTag" class="cam-guide-tag">중심선 50.0% (그대로 분할)</div>
+
+      <div id="camFallback" class="cam-fallback">
+        <div style="font-size:2.4rem;">📷</div>
+        <h3>실시간 카메라를 열 수 없습니다</h3>
+        <p id="camFallbackMsg">카메라 접근이 제한되었습니다. 아래 버튼으로 기본 카메라 앱을 열어 촬영해 주세요.</p>
+        <div class="btn-row">
+          <label class="btn-label btn-primary" for="nativeCamInput" id="fallbackNativeBtn">기본 카메라 앱으로 촬영하기</label>
+          <button id="fallbackCloseBtn">닫기</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cam-bottom">
+      <button id="captureBtn" class="shutter-btn">촬영</button>
+    </div>
   </div>
 
   <script>
-    (function () {
-      'use strict';
+    document.addEventListener('DOMContentLoaded', () => {
+      const statusBar = document.getElementById('statusBar');
+      const editorCanvas = document.getElementById('editorCanvas');
+      const ctx = editorCanvas.getContext('2d');
+      const emptyHint = document.getElementById('emptyHint');
 
-      function setStatus(message, type) {
-        var bar = document.getElementById('statusBar');
-        var txt = document.getElementById('statusText');
-        if (!bar || !txt) return;
-        bar.className = 'status-bar' + (type ? ' ' + type : '');
-        txt.textContent = message;
+      const splitSlider = document.getElementById('splitSlider');
+      const splitBadge = document.getElementById('splitBadge');
+
+      const openGuideCamBtn = document.getElementById('openGuideCamBtn');
+      const nativeCamInput = document.getElementById('nativeCamInput');
+      const fileInput = document.getElementById('fileInput');
+      const autoRotateChk = document.getElementById('autoRotateChk');
+      const autoRotateDir = document.getElementById('autoRotateDir');
+
+      const rotLeftBtn = document.getElementById('rotLeftBtn');
+      const rotRightBtn = document.getElementById('rotRightBtn');
+      const resetCenterBtn = document.getElementById('resetCenterBtn');
+      const saveLeftBtn = document.getElementById('saveLeftBtn');
+      const saveRightBtn = document.getElementById('saveRightBtn');
+      const saveBothBtn = document.getElementById('saveBothBtn');
+
+      const camModal = document.getElementById('camModal');
+      const camVideo = document.getElementById('camVideo');
+      const camGuideLine = document.getElementById('camGuideLine');
+      const camGuideTag = document.getElementById('camGuideTag');
+      const camResetCenterBtn = document.getElementById('camResetCenterBtn');
+      const closeCamBtn = document.getElementById('closeCamBtn');
+      const captureBtn = document.getElementById('captureBtn');
+      const camFallback = document.getElementById('camFallback');
+      const camFallbackMsg = document.getElementById('camFallbackMsg');
+      const fallbackNativeBtn = document.getElementById('fallbackNativeBtn');
+      const fallbackCloseBtn = document.getElementById('fallbackCloseBtn');
+
+      let sourceCanvas = null; // 원본 해상도 유지 캔버스
+      let splitRatio = 0.5;    // 촬영 시 맞춘 중심선 비율 (그대로 유지)
+      let camStream = null;
+      let dragging = false;
+
+      function setStatus(msg, isError = false) {
+        statusBar.textContent = msg;
+        statusBar.className = isError ? 'status error' : 'status';
       }
 
-      window.onerror = function (msg, _src, line) {
-        setStatus('오류 발생: ' + msg + ' (줄 ' + line + ')', 'error');
-        return false;
+      window.onerror = (msg) => {
+        setStatus('오류: ' + msg, true);
       };
 
-      document.addEventListener('DOMContentLoaded', function () {
-        try {
-          initApp();
-        } catch (err) {
-          setStatus('초기화 오류: ' + (err && err.message ? err.message : err), 'error');
+      function updateButtons(hasImage) {
+        rotLeftBtn.disabled = !hasImage;
+        rotRightBtn.disabled = !hasImage;
+        resetCenterBtn.disabled = !hasImage;
+        saveLeftBtn.disabled = !hasImage;
+        saveRightBtn.disabled = !hasImage;
+        saveBothBtn.disabled = !hasImage;
+      }
+
+      function updateSplitUI() {
+        const pct = (splitRatio * 100).toFixed(1);
+        splitSlider.value = pct;
+        splitBadge.textContent = pct + '%';
+        camGuideLine.style.left = pct + '%';
+        camGuideTag.textContent = '중심선 ' + pct + '% (그대로 분할)';
+      }
+
+      function renderEditor() {
+        if (!sourceCanvas) {
+          editorCanvas.style.display = 'none';
+          emptyHint.style.display = 'block';
+          updateButtons(false);
+          return;
         }
+        const w = sourceCanvas.width;
+        const h = sourceCanvas.height;
+        editorCanvas.width = w;
+        editorCanvas.height = h;
+        editorCanvas.style.display = 'block';
+        emptyHint.style.display = 'none';
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(sourceCanvas, 0, 0);
+
+        const x = Math.round(w * splitRatio);
+        ctx.save();
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = Math.max(3, Math.round(w * 0.004));
+        ctx.setLineDash([Math.max(10, h * 0.02), Math.max(8, h * 0.015)]);
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+
+        // 중앙 핸들 표시
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.arc(x, h / 2, Math.max(10, Math.round(w * 0.014)), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = Math.max(2, Math.round(w * 0.003));
+        ctx.stroke();
+        ctx.restore();
+
+        updateButtons(true);
+      }
+
+      function createCanvasFromImage(img, deg = 0) {
+        const c = document.createElement('canvas');
+        const cctx = c.getContext('2d');
+        const swap = Math.abs(deg) === 90 || Math.abs(deg) === 270;
+        const iw = img.naturalWidth || img.videoWidth || img.width;
+        const ih = img.naturalHeight || img.videoHeight || img.height;
+        c.width = swap ? ih : iw;
+        c.height = swap ? iw : ih;
+        cctx.translate(c.width / 2, c.height / 2);
+        cctx.rotate((deg * Math.PI) / 180);
+        cctx.drawImage(img, -iw / 2, -ih / 2, iw, ih);
+        return c;
+      }
+
+      function rotateSource(deg) {
+        if (!sourceCanvas) return;
+        sourceCanvas = createCanvasFromImage(sourceCanvas, deg);
+        renderEditor();
+        setStatus(`이미지를 ${deg > 0 ? '+' : ''}${deg}° 회전했습니다. 중심선은 ${ (splitRatio * 100).toFixed(1) }%로 유지됩니다.`);
+      }
+
+      function loadFile(file, isNativeCamera) {
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const deg = (isNativeCamera && autoRotateChk.checked) ? parseInt(autoRotateDir.value, 10) : 0;
+            sourceCanvas = createCanvasFromImage(img, deg);
+            splitRatio = 0.5;
+            updateSplitUI();
+            renderEditor();
+            setStatus(`이미지 불러오기 완료 (${sourceCanvas.width}×${sourceCanvas.height}px) — 중심선 50.0% 유지`);
+          } catch (err) {
+            setStatus('이미지 처리 오류: ' + err.message, true);
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          setStatus('이미지를 읽을 수 없습니다.', true);
+        };
+        img.src = url;
+      }
+
+      function savePart(side) {
+        if (!sourceCanvas) return;
+        const w = sourceCanvas.width;
+        const h = sourceCanvas.height;
+        const splitX = Math.max(1, Math.min(w - 1, Math.round(w * splitRatio)));
+        const sx = side === 'left' ? 0 : splitX;
+        const sw = side === 'left' ? splitX : w - splitX;
+
+        const out = document.createElement('canvas');
+        out.width = sw;
+        out.height = h;
+        out.getContext('2d').drawImage(sourceCanvas, sx, 0, sw, h, 0, 0, sw, h);
+
+        const ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        const link = document.createElement('a');
+        link.download = `book_${side}_${ts}.jpg`;
+        link.href = out.toDataURL('image/jpeg', 0.92);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setStatus(`${side === 'left' ? '왼쪽' : '오른쪽'} 페이지 저장 완료 (${sw}×${h}px)`);
+      }
+
+      // 파일 / 기본 카메라 입력
+      fileInput.addEventListener('change', (e) => {
+        loadFile(e.target.files[0], false);
+        e.target.value = '';
+      });
+      nativeCamInput.addEventListener('change', (e) => {
+        closeCameraModal();
+        loadFile(e.target.files[0], true);
+        e.target.value = '';
       });
 
-      function initApp() {
-        var el = {
-          nativeCamInput: document.getElementById('nativeCamInput'),
-          fileInput: document.getElementById('fileInput'),
-          btnGuideCamera: document.getElementById('btnGuideCamera'),
-          btnSample: document.getElementById('btnSample'),
-          chkAutoRotate: document.getElementById('chkAutoRotate'),
-          selectRotateDir: document.getElementById('selectRotateDir'),
-
-          cameraModal: document.getElementById('cameraModal'),
-          cameraVideo: document.getElementById('cameraVideo'),
-          camSearchBand: document.getElementById('camSearchBand'),
-          camBandBadge: document.getElementById('camBandBadge'),
-          camControlsBandText: document.getElementById('camControlsBandText'),
-          camControlsBar: document.getElementById('camControlsBar'),
-          cameraFallback: document.getElementById('cameraFallback'),
-          cameraFallbackMsg: document.getElementById('cameraFallbackMsg'),
-          btnCloseCamera: document.getElementById('btnCloseCamera'),
-          btnFallbackClose: document.getElementById('btnFallbackClose'),
-          btnShutter: document.getElementById('btnShutter'),
-
-          editorSection: document.getElementById('editorSection'),
-          previewSection: document.getElementById('previewSection'),
-          btnRotateCCW: document.getElementById('btnRotateCCW'),
-          btnRotateCW: document.getElementById('btnRotateCW'),
-          btnToggleGuide: document.getElementById('btnToggleGuide'),
-          btnRedetect: document.getElementById('btnRedetect'),
-          editorCanvas: document.getElementById('editorCanvas'),
-          imgDimText: document.getElementById('imgDimText'),
-          foldPosText: document.getElementById('foldPosText'),
-          searchBandSlider: document.getElementById('searchBandSlider'),
-          searchBandValue: document.getElementById('searchBandValue'),
-          manualShiftSlider: document.getElementById('manualShiftSlider'),
-          manualShiftValue: document.getElementById('manualShiftValue'),
-
-          leftPreviewCanvas: document.getElementById('leftPreviewCanvas'),
-          rightPreviewCanvas: document.getElementById('rightPreviewCanvas'),
-          leftDimLabel: document.getElementById('leftDimLabel'),
-          rightDimLabel: document.getElementById('rightDimLabel'),
-          btnSaveLeft: document.getElementById('btnSaveLeft'),
-          btnSaveRight: document.getElementById('btnSaveRight'),
-          btnSaveBoth: document.getElementById('btnSaveBoth'),
-        };
-
-        var editorCtx = el.editorCanvas.getContext('2d');
-        var leftCtx = el.leftPreviewCanvas.getContext('2d');
-        var rightCtx = el.rightPreviewCanvas.getContext('2d');
-
-        var state = {
-          sourceCanvas: null,
-          baseName: 'book_split',
-          guideXRatio: 0.5,        // 기준 수직선 (항상 중앙 0.5)
-          searchBandPct: 10,       // ±3% ~ ±20% (기본 ±10%)
-          showGuide: true,
-          foldTopXRatio: 0.5,      // 검출/조정된 상단 접힘선 x 비율
-          foldBottomXRatio: 0.5,   // 검출/조정된 하단 접힘선 x 비율
-          draggingHandle: null,    // 'top' | 'bottom' | 'line' | null
-          dragOffsetX: 0,
-          cameraStream: null,
-        };
-
-        function clamp(val, min, max) {
-          return Math.max(min, Math.min(max, val));
-        }
-
-        function updateSearchBandUI() {
-          var pct = state.searchBandPct;
-          var leftEdge = clamp(50 - pct, 0, 100);
-          var rightEdge = clamp(50 + pct, 0, 100);
-          el.camSearchBand.style.left = leftEdge + '%';
-          el.camSearchBand.style.width = (rightEdge - leftEdge) + '%';
-          el.camBandBadge.textContent = '±' + pct + '%';
-          el.camControlsBandText.textContent = '±' + pct + '%';
-          el.searchBandValue.textContent = '±' + pct + '%';
-        }
-
-        /* ===================== 90° 회전 ===================== */
-        function rotateCanvas(srcCanvas, degrees) {
-          var norm = ((degrees % 360) + 360) % 360;
-          if (norm === 0) return srcCanvas;
-          var out = document.createElement('canvas');
-          if (norm === 90 || norm === 270) {
-            out.width = srcCanvas.height;
-            out.height = srcCanvas.width;
-          } else {
-            out.width = srcCanvas.width;
-            out.height = srcCanvas.height;
-          }
-          var ctx = out.getContext('2d');
-          ctx.translate(out.width / 2, out.height / 2);
-          ctx.rotate((norm * Math.PI) / 180);
-          ctx.drawImage(srcCanvas, -srcCanvas.width / 2, -srcCanvas.height / 2);
-          return out;
-        }
-
-        /* ===================== 샘플 책 이미지 생성 ===================== */
-        function createSampleBookCanvas() {
-          var w = 1600;
-          var h = 1040;
-          var c = document.createElement('canvas');
-          c.width = w;
-          c.height = h;
-          var ctx = c.getContext('2d');
-
-          // 어두운 배경
-          ctx.fillStyle = '#27272a';
-          ctx.fillRect(0, 0, w, h);
-
-          // 중앙에서 약간 치우치고 미세하게 기울어진 접힘선 (상단 53%, 하단 49%)
-          var topX = w * 0.53;
-          var botX = w * 0.49;
-          var marginX = 70;
-          var marginY = 48;
-
-          // 왼쪽 페이지
-          ctx.beginPath();
-          ctx.moveTo(marginX, marginY);
-          ctx.lineTo(topX, marginY);
-          ctx.lineTo(botX, h - marginY);
-          ctx.lineTo(marginX, h - marginY);
-          ctx.closePath();
-          var gL = ctx.createLinearGradient(marginX, 0, topX, 0);
-          gL.addColorStop(0.0, '#f5f1e8');
-          gL.addColorStop(0.84, '#fbf9f4');
-          gL.addColorStop(0.95, '#d6cfc2');
-          gL.addColorStop(1.0, '#8c8375');
-          ctx.fillStyle = gL;
-          ctx.fill();
-
-          // 오른쪽 페이지
-          ctx.beginPath();
-          ctx.moveTo(topX, marginY);
-          ctx.lineTo(w - marginX, marginY);
-          ctx.lineTo(w - marginX, h - marginY);
-          ctx.lineTo(botX, h - marginY);
-          ctx.closePath();
-          var gR = ctx.createLinearGradient(topX, 0, w - marginX, 0);
-          gR.addColorStop(0.0, '#8c8375');
-          gR.addColorStop(0.06, '#d6cfc2');
-          gR.addColorStop(0.18, '#fbf9f4');
-          gR.addColorStop(1.0, '#f3efe6');
-          ctx.fillStyle = gR;
-          ctx.fill();
-
-          // 본문 모의 텍스트 줄
-          var drawText = function (isLeft) {
-            for (var r = 0; r < 16; r++) {
-              var t = r / 15;
-              var y = marginY + 120 + t * (h - marginY * 2 - 220);
-              var foldAtY = topX + (botX - topX) * t;
-              var lx = isLeft ? marginX + 90 : foldAtY + 65;
-              var rx = isLeft ? foldAtY - 65 : w - marginX - 90;
-              var lineW = Math.max(80, (rx - lx) * (r % 5 === 4 ? 0.68 : 1.0));
-              ctx.fillStyle = r === 0 ? '#18181b' : '#475569';
-              ctx.fillRect(lx, y, lineW, r === 0 ? 18 : 11);
-            }
-          };
-          drawText(true);
-          drawText(false);
-
-          // 뚜렷한 제본선(접힘선) 그림자
-          ctx.save();
-          ctx.strokeStyle = 'rgba(20, 16, 12, 0.72)';
-          ctx.lineWidth = 6;
-          ctx.beginPath();
-          ctx.moveTo(topX, marginY);
-          ctx.lineTo(botX, h - marginY);
-          ctx.stroke();
-          ctx.restore();
-
-          return c;
-        }
-
-        /* ===================== 접힘선 자동 검출 (최소제곱법 직선 피팅) ===================== */
-        function detectFoldLineNearCenter(canvas) {
-          if (!canvas) return { foldTopXRatio: 0.5, foldBottomXRatio: 0.5 };
-
-          var maxW = 600;
-          var scale = Math.min(1, maxW / canvas.width);
-          var w = Math.max(80, Math.round(canvas.width * scale));
-          var h = Math.max(80, Math.round(canvas.height * scale));
-
-          var tmp = document.createElement('canvas');
-          tmp.width = w;
-          tmp.height = h;
-          var tCtx = tmp.getContext('2d');
-          tCtx.drawImage(canvas, 0, 0, w, h);
-          var data = tCtx.getImageData(0, 0, w, h).data;
-
-          // 1. 그레이스케일 휘도 배열 계산
-          var lum = new Float32Array(w * h);
-          for (var i = 0, p = 0; i < data.length; i += 4, p++) {
-            lum[p] = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-          }
-
-          var guideX = state.guideXRatio * w;
-          var halfW = (state.searchBandPct / 100) * w;
-          var xStart = clamp(Math.floor(guideX - halfW), 2, w - 3);
-          var xEnd = clamp(Math.ceil(guideX + halfW), 2, w - 3);
-          var neighborOffset = Math.max(6, Math.round(w * 0.03));
-
-          // 2. 세로 12개 슬라이스(상하 10% 여백 제외)에서 로컬 어둠 골짜기 탐색
-          var sliceCount = 12;
-          var topMargin = h * 0.10;
-          var usableH = h * 0.80;
-          var sliceH = usableH / sliceCount;
-          var samples = [];
-
-          for (var s = 0; s < sliceCount; s++) {
-            var y0 = Math.max(0, Math.floor(topMargin + s * sliceH));
-            var y1 = Math.min(h - 1, Math.ceil(topMargin + (s + 1) * sliceH));
-            if (y1 <= y0) continue;
-
-            var bestX = guideX;
-            var bestScore = -Infinity;
-
-            for (var x = xStart; x <= xEnd; x++) {
-              var sum = 0;
-              var nSum = 0;
-              var cnt = 0;
-              for (var y = y0; y <= y1; y++) {
-                var row = y * w;
-                var val = lum[row + x];
-                var xl = Math.max(0, x - neighborOffset);
-                var xr = Math.min(w - 1, x + neighborOffset);
-                var localBg = (lum[row + xl] + lum[row + xr]) * 0.5;
-                sum += val;
-                nSum += localBg;
-                cnt++;
-              }
-              if (cnt === 0) continue;
-              var meanLum = sum / cnt;
-              var valley = (nSum / cnt) - meanLum;
-              var distRatio = Math.abs(x - guideX) / Math.max(1, halfW);
-
-              // 주변 밝기 대비 어둠 점수 + 절대 어두움 + 중앙 거리 가중치
-              var score = (valley * 1.6) + ((255 - meanLum) * 0.25) - (distRatio * 10);
-              if (score > bestScore) {
-                bestScore = score;
-                bestX = x;
-              }
-            }
-
-            samples.push({ x: bestX, y: (y0 + y1) * 0.5 });
-          }
-
-          if (samples.length < 3) {
-            return { foldTopXRatio: 0.5, foldBottomXRatio: 0.5 };
-          }
-
-          // 3. 이상치 제거 (중앙값 기준)
-          var sortedX = samples.map(function (pt) { return pt.x; }).sort(function (a, b) { return a - b; });
-          var medX = sortedX[Math.floor(sortedX.length / 2)];
-          var tol = Math.max(5, halfW * 0.55);
-          var inliers = samples.filter(function (pt) { return Math.abs(pt.x - medX) <= tol; });
-          var fitPts = inliers.length >= 3 ? inliers : samples;
-
-          // 4. 최소제곱법 직선 피팅: x = m * y + b
-          var sumY = 0, sumX = 0, sumYY = 0, sumXY = 0;
-          var n = fitPts.length;
-          for (var k = 0; k < n; k++) {
-            sumY += fitPts[k].y;
-            sumX += fitPts[k].x;
-            sumYY += fitPts[k].y * fitPts[k].y;
-            sumXY += fitPts[k].x * fitPts[k].y;
-          }
-          var denom = n * sumYY - sumY * sumY;
-          var m = Math.abs(denom) > 1e-6 ? (n * sumXY - sumX * sumY) / denom : 0;
-          var b = (sumX - m * sumY) / n;
-
-          var topX = clamp(b, 0, w);
-          var botX = clamp(m * h + b, 0, w);
-
-          return {
-            foldTopXRatio: clamp(topX / w, 0.05, 0.95),
-            foldBottomXRatio: clamp(botX / w, 0.05, 0.95),
-          };
-        }
-
-        function runFoldDetectionAndRender(prefixMsg) {
-          if (!state.sourceCanvas) return;
-          var res = detectFoldLineNearCenter(state.sourceCanvas);
-          state.foldTopXRatio = res.foldTopXRatio;
-          state.foldBottomXRatio = res.foldBottomXRatio;
-          renderAll();
-          var tPct = (state.foldTopXRatio * 100).toFixed(1);
-          var bPct = (state.foldBottomXRatio * 100).toFixed(1);
-          setStatus(
-            (prefixMsg ? prefixMsg + ' · ' : '') +
-            '접힘선 검출 완료 (상단 ' + tPct + '% / 하단 ' + bPct + '%)',
-            'success'
-          );
-        }
-
-        /* ===================== 에디터 캔버스 & 기울어진 접힘선 클리핑 분할 ===================== */
-        function setSourceCanvas(canvas, fileName, shouldDetect) {
-          state.sourceCanvas = canvas;
-          if (fileName) {
-            state.baseName = fileName.replace(/\.[^/.]+$/, '');
-          }
-          el.editorSection.classList.remove('hidden');
-          el.previewSection.classList.remove('hidden');
-          if (shouldDetect) {
-            runFoldDetectionAndRender('이미지 로드 완료');
-          } else {
-            renderAll();
-          }
-        }
-
-        // 기울어진 접힘선을 따라 좌/우 이미지를 직사각형 캔버스에 깔끔하게 추출
-        function renderSplitHalfToCanvas(src, targetCanvas, side, maxW) {
-          var w = src.width;
-          var h = src.height;
-          var topX = state.foldTopXRatio * w;
-          var botX = state.foldBottomXRatio * w;
-
-          // 직사각형 출력 너비: 반대쪽 페이지가 섞이지 않도록 접힘선 기준 안전한 최대 폭 계산
-          var outW = side === 'left'
-            ? Math.max(1, Math.round(Math.max(topX, botX)))
-            : Math.max(1, Math.round(w - Math.min(topX, botX)));
-          var scale = maxW ? Math.min(1, maxW / outW) : 1;
-
-          targetCanvas.width = Math.max(1, Math.round(outW * scale));
-          targetCanvas.height = Math.max(1, Math.round(h * scale));
-
-          var ctx = targetCanvas.getContext('2d');
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
-
-          ctx.save();
-          ctx.beginPath();
-          if (side === 'left') {
-            ctx.moveTo(0, 0);
-            ctx.lineTo(topX * scale, 0);
-            ctx.lineTo(botX * scale, h * scale);
-            ctx.lineTo(0, h * scale);
-          } else {
-            var startX = Math.min(topX, botX);
-            ctx.moveTo((topX - startX) * scale, 0);
-            ctx.lineTo(targetCanvas.width, 0);
-            ctx.lineTo(targetCanvas.width, targetCanvas.height);
-            ctx.lineTo((botX - startX) * scale, targetCanvas.height);
-          }
-          ctx.closePath();
-          ctx.clip();
-
-          if (side === 'left') {
-            ctx.drawImage(src, 0, 0, outW, h, 0, 0, targetCanvas.width, targetCanvas.height);
-          } else {
-            var srcStartX = Math.min(topX, botX);
-            ctx.drawImage(src, srcStartX, 0, outW, h, 0, 0, targetCanvas.width, targetCanvas.height);
-          }
-          ctx.restore();
-
-          return { w: outW, h: h };
-        }
-
-        function renderAll() {
-          if (!state.sourceCanvas) return;
-          var src = state.sourceCanvas;
-          var w = src.width;
-          var h = src.height;
-
-          var maxDisplayW = 1280;
-          var scale = Math.min(1, maxDisplayW / w);
-          var cw = Math.max(1, Math.round(w * scale));
-          var ch = Math.max(1, Math.round(h * scale));
-          el.editorCanvas.width = cw;
-          el.editorCanvas.height = ch;
-
-          editorCtx.clearRect(0, 0, cw, ch);
-          editorCtx.drawImage(src, 0, 0, cw, ch);
-
-          // 중앙 기준 수직선 + 탐색 범위 음영
-          if (state.showGuide) {
-            var gx = state.guideXRatio * cw;
-            var halfW = (state.searchBandPct / 100) * cw;
-            editorCtx.save();
-            editorCtx.fillStyle = 'rgba(250, 204, 21, 0.14)';
-            editorCtx.fillRect(gx - halfW, 0, halfW * 2, ch);
-            editorCtx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-            editorCtx.lineWidth = Math.max(1.5, cw * 0.002);
-            editorCtx.setLineDash([6, 6]);
-            editorCtx.beginPath();
-            editorCtx.moveTo(gx, 0);
-            editorCtx.lineTo(gx, ch);
-            editorCtx.stroke();
-            editorCtx.restore();
-          }
-
-          // 검출된 접힘선 (노란색 실선 + 상/하 원형 드래그 핸들)
-          var tx = state.foldTopXRatio * cw;
-          var bx = state.foldBottomXRatio * cw;
-          var handleYTop = Math.max(20, ch * 0.05);
-          var handleYBot = Math.min(ch - 20, ch * 0.95);
-          var handleR = Math.max(13, Math.round(cw * 0.022));
-
-          editorCtx.save();
-          editorCtx.strokeStyle = 'rgba(0, 0, 0, 0.55)';
-          editorCtx.lineWidth = Math.max(5, cw * 0.007);
-          editorCtx.beginPath();
-          editorCtx.moveTo(tx, 0);
-          editorCtx.lineTo(bx, ch);
-          editorCtx.stroke();
-
-          editorCtx.strokeStyle = '#facc15';
-          editorCtx.lineWidth = Math.max(2.5, cw * 0.004);
-          editorCtx.beginPath();
-          editorCtx.moveTo(tx, 0);
-          editorCtx.lineTo(bx, ch);
-          editorCtx.stroke();
-
-          var drawHandle = function (hx, hy) {
-            editorCtx.beginPath();
-            editorCtx.arc(hx, hy, handleR, 0, Math.PI * 2);
-            editorCtx.fillStyle = '#facc15';
-            editorCtx.fill();
-            editorCtx.lineWidth = 3;
-            editorCtx.strokeStyle = '#0f172a';
-            editorCtx.stroke();
-            editorCtx.fillStyle = '#0f172a';
-            editorCtx.font = 'bold ' + Math.round(handleR * 0.9) + 'px sans-serif';
-            editorCtx.textAlign = 'center';
-            editorCtx.textBaseline = 'middle';
-            editorCtx.fillText('⇄', hx, hy + 0.5);
-          };
-
-          var hxTop = tx + (bx - tx) * (handleYTop / ch);
-          var hxBot = tx + (bx - tx) * (handleYBot / ch);
-          drawHandle(hxTop, handleYTop);
-          drawHandle(hxBot, handleYBot);
-          editorCtx.restore();
-
-          // 정보 텍스트 및 슬라이더 동기화
-          var midPct = ((state.foldTopXRatio + state.foldBottomXRatio) * 50).toFixed(1);
-          el.imgDimText.textContent = w + ' × ' + h + ' px';
-          el.foldPosText.textContent =
-            (state.foldTopXRatio * 100).toFixed(1) + '% / ' + (state.foldBottomXRatio * 100).toFixed(1) + '%';
-          el.manualShiftSlider.value = midPct;
-          el.manualShiftValue.textContent = Math.round(Number(midPct)) + '%';
-
-          // 실시간 분할 미리보기
-          var leftInfo = renderSplitHalfToCanvas(src, el.leftPreviewCanvas, 'left', 640);
-          var rightInfo = renderSplitHalfToCanvas(src, el.rightPreviewCanvas, 'right', 640);
-          el.leftDimLabel.textContent = '왼쪽 페이지 (' + leftInfo.w + '×' + leftInfo.h + ')';
-          el.rightDimLabel.textContent = '오른쪽 페이지 (' + rightInfo.w + '×' + rightInfo.h + ')';
-        }
-
-        /* ===================== 가이드 카메라 모달 ===================== */
-        function stopCameraStream() {
-          if (state.cameraStream) {
-            state.cameraStream.getTracks().forEach(function (t) { t.stop(); });
-            state.cameraStream = null;
-          }
-          el.cameraVideo.srcObject = null;
-        }
-
-        function closeCameraModal() {
-          stopCameraStream();
-          el.cameraModal.classList.remove('open');
-        }
-
-        async function openGuideCamera() {
-          el.cameraModal.classList.add('open');
-          el.cameraFallback.classList.remove('open');
-          el.camControlsBar.style.display = 'flex';
-          updateSearchBandUI();
-
-          if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-            el.cameraFallback.classList.add('open');
-            el.camControlsBar.style.display = 'none';
-            el.cameraFallbackMsg.textContent = '현재 브라우저/환경(iframe 또는 로컬 파일)에서는 실시간 카메라를 지원하지 않습니다. 기본 카메라 앱으로 촬영해 주세요.';
-            return;
-          }
-
-          try {
-            stopCameraStream();
-            var stream = await navigator.mediaDevices.getUserMedia({
-              video: {
-                facingMode: { ideal: 'environment' },
-                width: { ideal: 1920 },
-                height: { ideal: 1080 },
-              },
-              audio: false,
-            });
-            state.cameraStream = stream;
-            el.cameraVideo.srcObject = stream;
-          } catch (err) {
-            el.cameraFallback.classList.add('open');
-            el.camControlsBar.style.display = 'none';
-            el.cameraFallbackMsg.textContent = '카메라 권한이 제한되었습니다 (' + (err.name || '권한 오류') + '). 아래 버튼으로 기본 카메라 앱을 열어 촬영해 주세요.';
-          }
-        }
-
-        function captureGuideCamera() {
-          try {
-            var v = el.cameraVideo;
-            if (!v || !v.videoWidth || !v.videoHeight) {
-              setStatus('카메라 영상이 준비되지 않았습니다.', 'error');
-              return;
-            }
-            var c = document.createElement('canvas');
-            c.width = v.videoWidth;
-            c.height = v.videoHeight;
-            c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-            closeCameraModal();
-            setSourceCanvas(c, 'guide_scan.jpg', true);
-          } catch (err) {
-            setStatus('촬영 오류: ' + err.message, 'error');
-          }
-        }
-
-        /* ===================== 파일 불러오기 ===================== */
-        function handleImageFile(file, isFromNativeCamera) {
-          if (!file) return;
-          setStatus(isFromNativeCamera ? '카메라 사진 불러오는 중...' : '이미지 불러오는 중...', 'loading');
-
-          var reader = new FileReader();
-          reader.onload = function (ev) {
-            var img = new Image();
-            img.onload = function () {
-              try {
-                var c = document.createElement('canvas');
-                c.width = img.naturalWidth || img.width;
-                c.height = img.naturalHeight || img.height;
-                c.getContext('2d').drawImage(img, 0, 0);
-
-                var prefix = '이미지 로드 완료';
-                if (isFromNativeCamera && el.chkAutoRotate.checked) {
-                  var deg = Number(el.selectRotateDir.value) || 90;
-                  c = rotateCanvas(c, deg);
-                  prefix = '카메라 사진 ' + (deg > 0 ? '+90°' : '-90°') + ' 회전 적용';
-                }
-
-                state.sourceCanvas = c;
-                state.baseName = (file.name || 'book_scan').replace(/\.[^/.]+$/, '');
-                el.editorSection.classList.remove('hidden');
-                el.previewSection.classList.remove('hidden');
-                runFoldDetectionAndRender(prefix);
-              } catch (err) {
-                setStatus('이미지 처리 오류: ' + err.message, 'error');
-              }
-            };
-            img.onerror = function () {
-              setStatus('이미지를 열 수 없습니다. JPG, PNG 등 일반 이미지 파일인지 확인해 주세요.', 'error');
-            };
-            img.src = ev.target.result;
-          };
-          reader.onerror = function () {
-            setStatus('파일을 읽지 못했습니다.', 'error');
-          };
-          reader.readAsDataURL(file);
-        }
-
-        /* ===================== 원본 해상도 JPG 저장 ===================== */
-        function downloadHalf(side) {
-          if (!state.sourceCanvas) {
-            setStatus('먼저 이미지를 불러와 주세요.', 'error');
-            return;
-          }
-          try {
-            var out = document.createElement('canvas');
-            renderSplitHalfToCanvas(state.sourceCanvas, out, side, null);
-            var fileName = state.baseName + (side === 'left' ? '_left.jpg' : '_right.jpg');
-            var link = document.createElement('a');
-            link.download = fileName;
-            link.href = out.toDataURL('image/jpeg', 0.92);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-          } catch (err) {
-            setStatus('저장 오류: ' + err.message, 'error');
-          }
-        }
-
-        /* ===================== 이벤트 바인딩 ===================== */
-        el.btnGuideCamera.addEventListener('click', openGuideCamera);
-        el.btnCloseCamera.addEventListener('click', closeCameraModal);
-        el.btnFallbackClose.addEventListener('click', closeCameraModal);
-        el.btnShutter.addEventListener('click', captureGuideCamera);
-
-        el.nativeCamInput.addEventListener('change', function (ev) {
-          var file = ev.target.files && ev.target.files[0];
-          if (file) closeCameraModal();
-          handleImageFile(file, true);
-          ev.target.value = '';
-        });
-
-        el.fileInput.addEventListener('change', function (ev) {
-          var file = ev.target.files && ev.target.files[0];
-          handleImageFile(file, false);
-          ev.target.value = '';
-        });
-
-        el.btnSample.addEventListener('click', function () {
-          try {
-            setSourceCanvas(createSampleBookCanvas(), '샘플_펼친책.jpg', true);
-          } catch (err) {
-            setStatus('샘플 생성 오류: ' + err.message, 'error');
-          }
-        });
-
-        el.btnRotateCCW.addEventListener('click', function () {
-          if (!state.sourceCanvas) return;
-          state.sourceCanvas = rotateCanvas(state.sourceCanvas, -90);
-          runFoldDetectionAndRender('반시계방향 -90° 회전');
-        });
-
-        el.btnRotateCW.addEventListener('click', function () {
-          if (!state.sourceCanvas) return;
-          state.sourceCanvas = rotateCanvas(state.sourceCanvas, 90);
-          runFoldDetectionAndRender('시계방향 +90° 회전');
-        });
-
-        el.btnToggleGuide.addEventListener('click', function () {
-          state.showGuide = !state.showGuide;
-          el.btnToggleGuide.textContent = state.showGuide ? '가이드선 ON' : '가이드선 OFF';
-          renderAll();
-        });
-
-        el.btnRedetect.addEventListener('click', function () {
-          if (!state.sourceCanvas) return;
-          runFoldDetectionAndRender('재검출');
-        });
-
-        el.searchBandSlider.addEventListener('input', function (ev) {
-          state.searchBandPct = Number(ev.target.value);
-          updateSearchBandUI();
-          if (state.sourceCanvas) renderAll();
-        });
-
-        el.manualShiftSlider.addEventListener('input', function (ev) {
-          if (!state.sourceCanvas) return;
-          var targetMid = Number(ev.target.value) / 100;
-          var curMid = (state.foldTopXRatio + state.foldBottomXRatio) * 0.5;
-          var delta = targetMid - curMid;
-          state.foldTopXRatio = clamp(state.foldTopXRatio + delta, 0.02, 0.98);
-          state.foldBottomXRatio = clamp(state.foldBottomXRatio + delta, 0.02, 0.98);
-          renderAll();
-        });
-
-        // 상/하단 원형 핸들 또는 선 드래그
-        el.editorCanvas.addEventListener('pointerdown', function (ev) {
-          if (!state.sourceCanvas) return;
-          var rect = el.editorCanvas.getBoundingClientRect();
-          var nx = clamp((ev.clientX - rect.left) / rect.width, 0, 1);
-          var ny = clamp((ev.clientY - rect.top) / rect.height, 0, 1);
-
-          if (ny < 0.25) {
-            state.draggingHandle = 'top';
-          } else if (ny > 0.75) {
-            state.draggingHandle = 'bottom';
-          } else {
-            state.draggingHandle = 'line';
-            state.dragOffsetX = nx - (state.foldTopXRatio + state.foldBottomXRatio) * 0.5;
-          }
-          try { el.editorCanvas.setPointerCapture(ev.pointerId); } catch (_) {}
-        });
-
-        el.editorCanvas.addEventListener('pointermove', function (ev) {
-          if (!state.draggingHandle || !state.sourceCanvas) return;
-          var rect = el.editorCanvas.getBoundingClientRect();
-          var nx = clamp((ev.clientX - rect.left) / rect.width, 0.02, 0.98);
-
-          if (state.draggingHandle === 'top') {
-            state.foldTopXRatio = nx;
-          } else if (state.draggingHandle === 'bottom') {
-            state.foldBottomXRatio = nx;
-          } else if (state.draggingHandle === 'line') {
-            var curMid = (state.foldTopXRatio + state.foldBottomXRatio) * 0.5;
-            var delta = (nx - state.dragOffsetX) - curMid;
-            state.foldTopXRatio = clamp(state.foldTopXRatio + delta, 0.02, 0.98);
-            state.foldBottomXRatio = clamp(state.foldBottomXRatio + delta, 0.02, 0.98);
-          }
-          renderAll();
-        });
-
-        function stopDrag(ev) {
-          if (!state.draggingHandle) return;
-          state.draggingHandle = null;
-          try { el.editorCanvas.releasePointerCapture(ev.pointerId); } catch (_) {}
-        }
-        el.editorCanvas.addEventListener('pointerup', stopDrag);
-        el.editorCanvas.addEventListener('pointercancel', stopDrag);
-
-        el.btnSaveLeft.addEventListener('click', function () {
-          downloadHalf('left');
-          setStatus('왼쪽 페이지 저장 완료 (' + state.baseName + '_left.jpg)', 'success');
-        });
-
-        el.btnSaveRight.addEventListener('click', function () {
-          downloadHalf('right');
-          setStatus('오른쪽 페이지 저장 완료 (' + state.baseName + '_right.jpg)', 'success');
-        });
-
-        el.btnSaveBoth.addEventListener('click', function () {
-          if (!state.sourceCanvas) {
-            setStatus('먼저 이미지를 불러와 주세요.', 'error');
-            return;
-          }
-          downloadHalf('left');
-          setTimeout(function () {
-            downloadHalf('right');
-          }, 300);
-          setStatus('2장 모두 저장(왼쪽 → 오른쪽)을 시작했습니다.', 'success');
-        });
-
-        updateSearchBandUI();
+      // 슬라이더 & 버튼
+      splitSlider.addEventListener('input', () => {
+        splitRatio = parseFloat(splitSlider.value) / 100;
+        updateSplitUI();
+        renderEditor();
+      });
+      resetCenterBtn.addEventListener('click', () => {
+        splitRatio = 0.5;
+        updateSplitUI();
+        renderEditor();
+        setStatus('중심선을 중앙 50.0%로 초기화했습니다.');
+      });
+      rotLeftBtn.addEventListener('click', () => rotateSource(-90));
+      rotRightBtn.addEventListener('click', () => rotateSource(90));
+      saveLeftBtn.addEventListener('click', () => savePart('left'));
+      saveRightBtn.addEventListener('click', () => savePart('right'));
+      saveBothBtn.addEventListener('click', () => {
+        savePart('left');
+        setTimeout(() => savePart('right'), 350);
+      });
+
+      // 편집 캔버스 드래그로 중심선 이동
+      function updateRatioFromPointer(clientX) {
+        const rect = editorCanvas.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        const r = (clientX - rect.left) / rect.width;
+        splitRatio = Math.max(0.1, Math.min(0.9, r));
+        updateSplitUI();
+        renderEditor();
       }
-    })();
+      editorCanvas.addEventListener('pointerdown', (e) => {
+        if (!sourceCanvas) return;
+        dragging = true;
+        editorCanvas.setPointerCapture(e.pointerId);
+        updateRatioFromPointer(e.clientX);
+      });
+      editorCanvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        updateRatioFromPointer(e.clientX);
+      });
+      editorCanvas.addEventListener('pointerup', () => { dragging = false; });
+      editorCanvas.addEventListener('pointercancel', () => { dragging = false; });
+
+      // 가이드 카메라 모달
+      async function openCameraModal() {
+        camModal.classList.add('open');
+        camFallback.classList.remove('show');
+        updateSplitUI();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          camFallbackMsg.textContent = '이 환경에서는 실시간 카메라를 지원하지 않습니다. 아래 버튼으로 기본 카메라 앱을 사용해 주세요.';
+          camFallback.classList.add('show');
+          return;
+        }
+        try {
+          camStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: 'environment' },
+              width: { ideal: 1920 },
+              height: { ideal: 1080 }
+            },
+            audio: false
+          });
+          camVideo.srcObject = camStream;
+          await camVideo.play();
+        } catch (err) {
+          camFallbackMsg.textContent = `카메라 권한이 제한되었습니다 (${err.name}). https:// 주소로 접속했는지 확인하거나 아래 버튼으로 기본 카메라 앱을 사용해 주세요.`;
+          camFallback.classList.add('show');
+        }
+      }
+
+      function closeCameraModal() {
+        camModal.classList.remove('open');
+        if (camStream) {
+          camStream.getTracks().forEach((t) => t.stop());
+          camStream = null;
+        }
+        camVideo.srcObject = null;
+      }
+
+      openGuideCamBtn.addEventListener('click', openCameraModal);
+      closeCamBtn.addEventListener('click', closeCameraModal);
+      fallbackCloseBtn.addEventListener('click', closeCameraModal);
+      fallbackNativeBtn.addEventListener('click', () => {
+        // label이 input을 열도록 두고 모달만 닫기
+        setTimeout(closeCameraModal, 100);
+      });
+      camResetCenterBtn.addEventListener('click', () => {
+        splitRatio = 0.5;
+        updateSplitUI();
+      });
+
+      // 촬영 시 중심선(splitRatio)을 그대로 유지
+      captureBtn.addEventListener('click', () => {
+        if (!camVideo.videoWidth || !camVideo.videoHeight) {
+          setStatus('카메라 영상이 아직 준비되지 않았습니다.', true);
+          return;
+        }
+        const capturedRatio = splitRatio;
+        sourceCanvas = createCanvasFromImage(camVideo, 0);
+        splitRatio = capturedRatio; // 자동 검출 없이 그대로 유지
+        closeCameraModal();
+        updateSplitUI();
+        renderEditor();
+        setStatus(`촬영 완료 (${sourceCanvas.width}×${sourceCanvas.height}px) — 중심선 ${(splitRatio * 100).toFixed(1)}% 그대로 유지`);
+      });
+
+      updateSplitUI();
+      updateButtons(false);
+    });
   </script>
 </body>
 </html>
