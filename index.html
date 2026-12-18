@@ -471,7 +471,7 @@
         if (!sourceCanvas) return;
         sourceCanvas = createCanvasFromImage(sourceCanvas, deg);
         renderEditor();
-        setStatus(`이미지를 ${deg > 0 ? '+' : ''}${deg}° 회전했습니다. 중심선은 ${ (splitRatio * 100).toFixed(1) }%로 유지됩니다.`);
+        setStatus(`이미지를 ${deg > 0 ? '+' : ''}${deg}° 회전했습니다. 중심선은 ${(splitRatio * 100).toFixed(1)}%로 유지됩니다.`);
       }
 
       function loadFile(file, isNativeCamera) {
@@ -617,7 +617,6 @@
       closeCamBtn.addEventListener('click', closeCameraModal);
       fallbackCloseBtn.addEventListener('click', closeCameraModal);
       fallbackNativeBtn.addEventListener('click', () => {
-        // label이 input을 열도록 두고 모달만 닫기
         setTimeout(closeCameraModal, 100);
       });
       camResetCenterBtn.addEventListener('click', () => {
