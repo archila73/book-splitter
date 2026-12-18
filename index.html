@@ -46,7 +46,7 @@
       box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65), 0 0 12px rgba(56, 189, 248, 0.65);
       transform: translateX(-50%);
       pointer-events: none;
-      z-index: 20;
+      z-index: 22;
     }
     .guide-hit {
       position: absolute;
@@ -62,10 +62,10 @@
       justify-content: center;
     }
     .guide-handle {
-      width: 30px;
-      height: 54px;
+      width: 28px;
+      height: 50px;
       border-radius: 9999px;
-      background: rgba(15, 23, 42, 0.88);
+      background: rgba(15, 23, 42, 0.85);
       border: 2px solid rgba(56, 189, 248, 0.95);
       box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
       display: flex;
@@ -73,6 +73,20 @@
       justify-content: center;
       color: #38bdf8;
       pointer-events: none;
+    }
+    .corner-handle {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      margin-left: -14px;
+      margin-top: -14px;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.92);
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+      cursor: move;
+      touch-action: none;
+      z-index: 35;
     }
     .shutter-ring {
       width: 68px;
@@ -97,44 +111,42 @@
     .safe-frame {
       position: absolute;
       inset: 4% 3%;
-      border: 1px dashed rgba(255, 255, 255, 0.35);
+      border: 1px dashed rgba(255, 255, 255, 0.28);
       border-radius: 10px;
       pointer-events: none;
-      z-index: 10;
+      z-index: 12;
     }
     .corner {
       position: absolute;
-      width: 22px;
-      height: 22px;
-      border-color: rgba(255, 255, 255, 0.85);
+      width: 20px;
+      height: 20px;
+      border-color: rgba(255, 255, 255, 0.7);
       border-style: solid;
       border-width: 0;
     }
-    .corner-tl { top: -1px; left: -1px; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 10px; }
-    .corner-tr { top: -1px; right: -1px; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 10px; }
-    .corner-bl { bottom: -1px; left: -1px; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 10px; }
-    .corner-br { bottom: -1px; right: -1px; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 10px; }
+    .corner-tl { top: -1px; left: -1px; border-top-width: 2.5px; border-left-width: 2.5px; border-top-left-radius: 10px; }
+    .corner-tr { top: -1px; right: -1px; border-top-width: 2.5px; border-right-width: 2.5px; border-top-right-radius: 10px; }
+    .corner-bl { bottom: -1px; left: -1px; border-bottom-width: 2.5px; border-left-width: 2.5px; border-bottom-left-radius: 10px; }
+    .corner-br { bottom: -1px; right: -1px; border-bottom-width: 2.5px; border-right-width: 2.5px; border-bottom-right-radius: 10px; }
 
     .filter-original { filter: none; }
     .filter-enhance { filter: contrast(1.22) brightness(1.08) saturate(1.08); }
     .filter-bw { filter: grayscale(1) contrast(1.65) brightness(1.12); }
 
     @keyframes flashAnim {
-      0% { opacity: 0.9; }
+      0% { opacity: 0.78; }
       100% { opacity: 0; }
     }
     .flash-overlay {
-      animation: flashAnim 0.28s ease-out forwards;
+      animation: flashAnim 0.22s ease-out forwards;
     }
 
-    /* Portrait hint on small phones */
     @media (orientation: portrait) and (max-width: 767px) {
       #portrait-hint {
         display: flex !important;
       }
     }
 
-    /* Landscape layout: always put camera controls on the right side rail so camera height is maximized */
     @media (orientation: landscape) {
       #view-camera {
         flex-direction: row !important;
@@ -154,7 +166,6 @@
       }
     }
 
-    /* Compact mobile landscape (e.g. phone held sideways): maximize camera viewport to 100% height */
     @media (orientation: landscape) and (max-height: 620px) {
       body[data-tab="camera"] #app-header {
         display: none !important;
@@ -221,12 +232,12 @@
   <!-- Top Header -->
   <header id="app-header" class="shrink-0 h-13 sm:h-14 px-3 sm:px-5 py-2 bg-[#0f131c]/95 border-b border-white/10 flex items-center justify-between gap-2 z-40">
     <div class="flex items-center gap-2.5 min-w-0">
-      <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400 shrink-0">
+      <div class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 shrink-0">
         <i data-lucide="book-open" class="w-4 h-4"></i>
       </div>
       <div class="min-w-0">
-        <h1 class="text-sm sm:text-base font-semibold leading-tight truncate">BookSplit <span class="text-sky-400 font-normal text-xs">MVP</span></h1>
-        <p class="text-[11px] text-gray-400 leading-tight hidden sm:block">기기 내 처리 · 가로모드 좌우 분할 스캔</p>
+        <h1 class="text-sm sm:text-base font-semibold leading-tight truncate">BookSplit <span class="text-emerald-400 font-normal text-xs">Auto</span></h1>
+        <p class="text-[11px] text-gray-400 leading-tight hidden sm:block">자동 페이지 인식 · 즉시 연속 촬영 · PDF/ZIP</p>
       </div>
     </div>
 
@@ -245,6 +256,14 @@
 
     <!-- Right Quick Actions -->
     <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-detect-header" type="button" title="페이지 자동 인식 토글" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-medium flex items-center gap-1 transition">
+        <i data-lucide="scan" class="w-3.5 h-3.5"></i>
+        <span id="detect-label-header">자동인식</span>
+      </button>
+      <button id="btn-autosave-header" type="button" title="즉시 연속 저장 / 검수 모드 전환" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-medium hidden md:flex items-center gap-1 transition">
+        <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+        <span id="autosave-label-header">즉시저장</span>
+      </button>
       <button id="btn-order-toggle" type="button" title="페이지 저장 순서 전환" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-medium flex items-center gap-1 transition">
         <i data-lucide="arrow-left-right" class="w-3.5 h-3.5 text-sky-400"></i>
         <span id="order-label">좌→우</span>
@@ -279,18 +298,21 @@
           <!-- Live Video -->
           <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover hidden"></video>
 
-          <!-- Static Loaded Image Preview (when testing with upload or sample) -->
+          <!-- Static Loaded Image Preview -->
           <img id="static-preview" alt="미리보기 책 이미지" class="w-full h-full object-contain hidden bg-black" />
 
+          <!-- Real-Time Page Auto-Detection Overlay Canvas (vFlat-style mint overlay) -->
+          <canvas id="detect-overlay" class="absolute inset-0 w-full h-full pointer-events-none z-15 hidden"></canvas>
+
           <!-- Fallback / Empty Camera State -->
-          <div id="camera-placeholder" class="max-w-md w-full mx-4 p-6 rounded-2xl bg-[#131824] border border-white/10 text-center space-y-3 shadow-2xl">
-            <div class="placeholder-icon w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
+          <div id="camera-placeholder" class="max-w-md w-full mx-4 p-6 rounded-2xl bg-[#131824] border border-white/10 text-center space-y-3 shadow-2xl z-20">
+            <div class="placeholder-icon w-14 h-14 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400">
               <i data-lucide="camera" class="w-7 h-7"></i>
             </div>
             <div>
               <h2 class="text-base font-semibold text-white">책 촬영 카메라 시작</h2>
               <p id="camera-status-msg" class="text-xs text-gray-400 mt-1 leading-relaxed">
-                후면 카메라로 펼쳐진 책을 촬영하거나,<br/>기기 사진 업로드·샘플 책 이미지로 바로 테스트할 수 있습니다.
+                펼쳐진 책 영역을 자동으로 인식하고, 셔터를 누르면<br/>확인 창 없이 즉시 분할 저장되어 연속 촬영할 수 있습니다.
               </p>
             </div>
             <div class="flex flex-col sm:flex-row gap-2 justify-center">
@@ -299,7 +321,7 @@
                 카메라 켜기
               </button>
               <button id="btn-load-sample" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-sm font-medium transition flex items-center justify-center gap-2">
-                <i data-lucide="sparkles" class="w-4 h-4 text-sky-300"></i>
+                <i data-lucide="sparkles" class="w-4 h-4 text-emerald-300"></i>
                 샘플 책 불러오기
               </button>
             </div>
@@ -311,8 +333,16 @@
             </div>
           </div>
 
-          <!-- Compact Mobile Landscape Floating Quick Controls (visible only when header hides in mobile landscape) -->
-          <div id="landscape-floating-bar" class="hidden absolute bottom-2.5 left-3 z-30 items-center gap-1.5">
+          <!-- Compact Mobile Landscape Floating Quick Controls -->
+          <div id="landscape-floating-bar" class="hidden absolute bottom-2.5 left-2.5 z-30 items-center gap-1.5 flex-wrap max-w-[85%]">
+            <button id="btn-detect-float" type="button" class="px-2.5 py-1 rounded-full bg-emerald-600/80 backdrop-blur border border-emerald-300/40 text-[11px] font-medium text-white flex items-center gap-1">
+              <i data-lucide="scan" class="w-3 h-3"></i>
+              <span id="detect-label-float">자동인식 ON</span>
+            </button>
+            <button id="btn-autosave-float" type="button" class="px-2.5 py-1 rounded-full bg-sky-600/80 backdrop-blur border border-sky-300/40 text-[11px] font-medium text-white flex items-center gap-1">
+              <i data-lucide="zap" class="w-3 h-3"></i>
+              <span id="autosave-label-float">즉시저장</span>
+            </button>
             <button id="btn-order-float" type="button" class="px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-100 flex items-center gap-1">
               <i data-lucide="arrow-left-right" class="w-3 h-3 text-sky-400"></i>
               <span id="order-label-float">좌→우</span>
@@ -327,14 +357,14 @@
             </button>
           </div>
 
-          <!-- Safe Margin Frame -->
+          <!-- Safe Margin Frame (shown when auto-detect is OFF or searching) -->
           <div id="safe-frame" class="safe-frame hidden">
             <span class="corner corner-tl"></span>
             <span class="corner corner-tr"></span>
             <span class="corner corner-bl"></span>
             <span class="corner corner-br"></span>
-            <span id="left-page-badge" class="absolute top-2 left-2.5 px-2 py-0.5 rounded-md bg-black/60 text-[11px] font-medium text-white/90 border border-white/15">L · 1쪽</span>
-            <span id="right-page-badge" class="absolute top-2 right-2.5 px-2 py-0.5 rounded-md bg-black/60 text-[11px] font-medium text-white/90 border border-white/15">R · 2쪽</span>
+            <span id="left-page-badge" class="absolute top-2 left-2.5 px-2 py-0.5 rounded-md bg-black/65 text-[11px] font-medium text-white/90 border border-white/15">L · 1쪽</span>
+            <span id="right-page-badge" class="absolute top-2 right-2.5 px-2 py-0.5 rounded-md bg-black/65 text-[11px] font-medium text-white/90 border border-white/15">R · 2쪽</span>
           </div>
 
           <!-- Center Spine Vertical Guide Line -->
@@ -345,10 +375,12 @@
             </div>
           </div>
 
-          <!-- Top Floating Spine Readout Pill -->
-          <div id="guide-pill" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-30 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] text-gray-200 flex items-center gap-2">
-            <span>제본선</span>
-            <span id="guide-pct" class="font-mono font-semibold text-sky-300">50.0%</span>
+          <!-- Top Floating Spine & Detection Status Pill -->
+          <div id="guide-pill" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-30 px-2.5 py-1 rounded-full bg-black/75 backdrop-blur border border-white/15 text-[11px] text-gray-200 flex items-center gap-2 whitespace-nowrap">
+            <span id="detect-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="detect-status-text" class="text-emerald-300 font-medium">책 영역 감지 중</span>
+            <span class="text-white/25">|</span>
+            <span>제본선 <strong id="guide-pct" class="font-mono text-sky-300">50.0%</strong></span>
             <button id="btn-reset-guide" type="button" class="text-gray-400 hover:text-white pl-1 border-l border-white/20" title="중앙(50%)으로 초기화">중앙</button>
           </div>
 
@@ -396,7 +428,7 @@
           </div>
 
           <!-- Capture Button -->
-          <button id="btn-capture" type="button" title="촬영 및 좌우 분할" class="shutter-ring disabled:opacity-40 disabled:cursor-not-allowed" disabled aria-label="촬영 및 좌우 분할">
+          <button id="btn-capture" type="button" title="촬영 및 좌우 즉시 분할 저장" class="shutter-ring disabled:opacity-40 disabled:cursor-not-allowed" disabled aria-label="촬영 및 좌우 분할">
             <span class="shutter-inner"></span>
           </button>
 
@@ -413,10 +445,10 @@
           </button>
         </div>
 
-        <!-- Sample Quick Toggle (Desktop Landscape) -->
+        <!-- Sample / Quick Edit Last (Desktop Landscape) -->
         <div id="sample-side-wrap" class="hidden lg:flex flex-col gap-1.5 pt-2 border-t border-white/10">
           <button id="btn-sample-side" type="button" class="w-full px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-gray-300 transition flex items-center justify-center gap-1.5">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-300"></i>
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-emerald-300"></i>
             샘플 이미지 테스트
           </button>
         </div>
@@ -440,6 +472,10 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-edit-last-spread" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-xs text-emerald-200 transition flex items-center gap-1 disabled:opacity-40" disabled title="직전 촬영본의 4모서리 및 분할선 다시 보정">
+            <i data-lucide="crop" class="w-3.5 h-3.5"></i>
+            <span>직전 보정</span>
+          </button>
           <button id="btn-clear-all" type="button" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-400/40 text-xs text-gray-300 hover:text-red-200 transition disabled:opacity-40" disabled>
             전체 삭제
           </button>
@@ -474,14 +510,14 @@
     </section>
   </main>
 
-  <!-- MODAL: CAPTURE REVIEW & RE-SPLIT -->
+  <!-- MODAL: 4-CORNER & SPLIT REVIEW / ADJUSTMENT -->
   <div id="review-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
     <div class="w-full max-w-4xl max-h-[96dvh] bg-[#111622] border border-white/15 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
       <!-- Modal Header -->
       <div class="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
         <div>
-          <h3 class="text-sm font-semibold text-white">분할 검수 및 미세조정</h3>
-          <p class="text-[11px] text-gray-400 hidden sm:block">원본 위 파란 선을 드래그하면 아래 좌·우 페이지가 즉시 재분할됩니다.</p>
+          <h3 class="text-sm font-semibold text-white">4모서리 원근 보정 및 분할 미세조정</h3>
+          <p class="text-[11px] text-gray-400 hidden sm:block">초록색 4모서리 점과 중앙 파란 선을 드래그하면 아래 좌·우 페이지가 즉시 재보정됩니다.</p>
         </div>
         <button id="btn-review-close" type="button" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition" aria-label="닫기">
           <i data-lucide="x" class="w-4 h-4"></i>
@@ -490,20 +526,29 @@
 
       <!-- Modal Body -->
       <div class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3">
-        <!-- Source Image with Adjustable Split Line -->
+        <!-- Source Image with 4 Corner Handles & Split Line -->
         <div class="space-y-1">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-gray-400 font-medium">원본 촬영본 (파란 선 드래그)</span>
-            <span class="text-gray-300 font-mono">분할선: <strong id="review-pct" class="text-sky-400">50.0%</strong></span>
+            <span class="text-gray-400 font-medium">원본 촬영본 (모서리·분할선 드래그)</span>
+            <div class="flex items-center gap-2">
+              <span class="text-gray-300 font-mono">분할선: <strong id="review-pct" class="text-sky-400">50.0%</strong></span>
+              <button id="btn-review-fullframe" type="button" class="px-2 py-0.5 rounded bg-white/10 hover:bg-white/15 text-[11px] text-gray-200">전체 영역</button>
+            </div>
           </div>
-          <div id="review-source-wrap" class="relative w-full max-h-[36dvh] bg-black rounded-xl border border-white/10 overflow-hidden select-none mx-auto flex items-center justify-center">
-            <canvas id="review-source-canvas" class="max-w-full max-h-[36dvh] block w-auto h-auto"></canvas>
+          <div id="review-source-wrap" class="relative w-full max-h-[38dvh] bg-black rounded-xl border border-white/10 overflow-hidden select-none mx-auto flex items-center justify-center">
+            <canvas id="review-source-canvas" class="max-w-full max-h-[38dvh] block w-auto h-auto"></canvas>
+            <canvas id="review-quad-overlay" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
             <div id="review-guide-line" class="guide-line" style="left: 50%;"></div>
             <div id="review-guide-hit" class="guide-hit" style="left: 50%;">
               <div class="guide-handle">
                 <i data-lucide="grip-vertical" class="w-4 h-4"></i>
               </div>
             </div>
+            <!-- 4 Draggable Corner Handles -->
+            <div id="corner-tl" data-corner="0" class="corner-handle" title="좌상단 모서리"></div>
+            <div id="corner-tr" data-corner="1" class="corner-handle" title="우상단 모서리"></div>
+            <div id="corner-br" data-corner="2" class="corner-handle" title="우하단 모서리"></div>
+            <div id="corner-bl" data-corner="3" class="corner-handle" title="좌하단 모서리"></div>
           </div>
         </div>
 
@@ -547,11 +592,11 @@
       <!-- Modal Footer -->
       <div class="px-4 py-2.5 border-t border-white/10 bg-[#0d111a] flex items-center justify-end gap-2 shrink-0">
         <button id="btn-review-retake" type="button" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-medium text-gray-200 transition">
-          재촬영
+          취소
         </button>
         <button id="btn-review-save" type="button" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-semibold text-white transition flex items-center gap-1.5">
           <i data-lucide="check" class="w-4 h-4"></i>
-          2페이지 확정 저장
+          <span id="review-save-label">2페이지 확정 저장</span>
         </button>
       </div>
     </div>
@@ -588,11 +633,20 @@
         sourceMode: 'none', // 'none' | 'camera' | 'image'
         stream: null,
         torchOn: false,
-        splitRatio: 0.5, // 0.2 ~ 0.8
+        splitRatio: 0.5, // manual/current spine ratio 0.2 ~ 0.8
+        manualSpineOverride: false,
         order: 'ltr', // 'ltr' | 'rtl'
         filter: 'enhance', // 'original' | 'enhance' | 'bw'
+        autoDetect: true, // real-time vFlat-style page quad detection
+        autoSave: true, // save immediately without review popup for rapid shooting
+        detectedQuad: null, // normalized [{x,y}, {x,y}, {x,y}, {x,y}] in source image space (TL, TR, BR, BL)
+        detectedSpine: 0.5,
+        detectConfidence: 0,
+        detectLoopId: null,
+        lastDetectTime: 0,
         pages: [], // { id, dataUrl, mime, thumbUrl, filter, side, width, height }
-        pendingCapture: null, // { canvas, splitRatio, filter }
+        lastSpread: null, // { canvas, quad, splitRatio, filter, pageIds: [id1, id2] }
+        pendingCapture: null, // { canvas, quad, splitRatio, filter, replacePageIds }
         toastTimer: null
       };
 
@@ -600,6 +654,7 @@
 
       const videoEl = el('camera-video');
       const staticImgEl = el('static-preview');
+      const detectOverlayEl = el('detect-overlay');
       const placeholderEl = el('camera-placeholder');
       const statusMsgEl = el('camera-status-msg');
       const safeFrameEl = el('safe-frame');
@@ -615,11 +670,17 @@
       const reviewModal = el('review-modal');
       const reviewSourceWrap = el('review-source-wrap');
       const reviewSourceCanvas = el('review-source-canvas');
+      const reviewQuadOverlay = el('review-quad-overlay');
       const reviewLeftCanvas = el('review-left-canvas');
       const reviewRightCanvas = el('review-right-canvas');
       const reviewGuideLine = el('review-guide-line');
       const reviewGuideHit = el('review-guide-hit');
       const reviewPctEl = el('review-pct');
+      const cornerHandles = [el('corner-tl'), el('corner-tr'), el('corner-br'), el('corner-bl')];
+
+      // Offscreen analysis canvas for fast real-time book quad detection
+      const analyzeCanvas = document.createElement('canvas');
+      const analyzeCtx = analyzeCanvas.getContext('2d', { willReadFrequently: true });
 
       function refreshIcons() {
         if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -632,7 +693,7 @@
         toast.textContent = msg;
         toast.classList.remove('hidden');
         if (state.toastTimer) clearTimeout(state.toastTimer);
-        state.toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+        state.toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
       }
 
       function pad3(n) {
@@ -642,6 +703,33 @@
       function getSafePrefix() {
         const raw = (el('file-prefix').value || 'book').trim();
         return raw.replace(/[^a-zA-Z0-9가-힣_-]/g, '_') || 'book';
+      }
+
+      function updateModeBadges() {
+        el('detect-label-header').textContent = state.autoDetect ? '자동인식' : '수동가이드';
+        el('detect-label-float').textContent = state.autoDetect ? '자동인식 ON' : '자동인식 OFF';
+        el('btn-detect-header').className = state.autoDetect
+          ? 'px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-medium flex items-center gap-1 transition'
+          : 'px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/10 text-gray-300 text-xs font-medium flex items-center gap-1 transition';
+        el('btn-detect-float').className = state.autoDetect
+          ? 'px-2.5 py-1 rounded-full bg-emerald-600/80 backdrop-blur border border-emerald-300/40 text-[11px] font-medium text-white flex items-center gap-1'
+          : 'px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-300 flex items-center gap-1';
+
+        el('autosave-label-header').textContent = state.autoSave ? '즉시저장' : '검수저장';
+        el('autosave-label-float').textContent = state.autoSave ? '즉시저장' : '검수저장';
+        el('btn-autosave-header').className = state.autoSave
+          ? 'px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-medium hidden md:flex items-center gap-1 transition'
+          : 'px-2.5 py-1.5 rounded-lg bg-white/10 border border-white/10 text-gray-300 text-xs font-medium hidden md:flex items-center gap-1 transition';
+        el('btn-autosave-float').className = state.autoSave
+          ? 'px-2.5 py-1 rounded-full bg-sky-600/80 backdrop-blur border border-sky-300/40 text-[11px] font-medium text-white flex items-center gap-1'
+          : 'px-2.5 py-1 rounded-full bg-black/70 backdrop-blur border border-white/15 text-[11px] font-medium text-gray-300 flex items-center gap-1';
+
+        if (!state.autoDetect) {
+          el('detect-dot').className = 'w-2 h-2 rounded-full bg-gray-400 shrink-0';
+          el('detect-status-text').className = 'text-gray-300';
+          el('detect-status-text').textContent = '수동 모드';
+          clearDetectOverlay();
+        }
       }
 
       function updateOrderLabels() {
@@ -659,7 +747,6 @@
 
       function applyPreviewFilterClass() {
         const cls = state.filter === 'original' ? 'filter-original' : state.filter === 'bw' ? 'filter-bw' : 'filter-enhance';
-        // Keep live <video> unfiltered to avoid Android Chrome GPU black-screen bug in fullscreen; filter is applied on capture
         videoEl.classList.remove('filter-original', 'filter-enhance', 'filter-bw');
         staticImgEl.classList.remove('filter-original', 'filter-enhance', 'filter-bw');
         staticImgEl.classList.add(cls);
@@ -684,7 +771,7 @@
       }
 
       function showOverlays(visible) {
-        [safeFrameEl, guideLineEl, guideHitEl, guidePillEl].forEach(node => {
+        [safeFrameEl, guideLineEl, guideHitEl, guidePillEl, detectOverlayEl].forEach(node => {
           node.classList.toggle('hidden', !visible);
         });
         captureBtn.disabled = !visible;
@@ -725,9 +812,7 @@
           if (videoEl.paused || videoEl.readyState < 2) {
             await videoEl.play();
           }
-        } catch (_) {
-          // Ignore autoplay race; user interaction will resume
-        }
+        } catch (_) {}
       }
 
       async function requestCameraStream() {
@@ -758,6 +843,8 @@
           const stream = await requestCameraStream();
           state.stream = stream;
           state.sourceMode = 'camera';
+          state.detectedQuad = null;
+          state.manualSpineOverride = false;
 
           videoEl.muted = true;
           videoEl.playsInline = true;
@@ -780,12 +867,12 @@
           try {
             await videoEl.play();
           } catch (_) {
-            // Retry shortly in case layout reflow interrupted initial play
             setTimeout(ensureVideoPlaying, 250);
           }
 
           showOverlays(true);
           applyPreviewFilterClass();
+          startDetectionLoop();
 
           const track = stream.getVideoTracks()[0];
           const caps = track && track.getCapabilities ? track.getCapabilities() : {};
@@ -813,6 +900,429 @@
         }
       }
 
+      // ============================================================
+      // REAL-TIME BOOK SPREAD AUTO-DETECTION (Pure JS, ~5ms/frame)
+      // ============================================================
+      function getSourceDimensions() {
+        if (state.sourceMode === 'camera' && videoEl.videoWidth > 0) {
+          return { w: videoEl.videoWidth, h: videoEl.videoHeight, el: videoEl, fit: 'cover' };
+        }
+        if (state.sourceMode === 'image' && staticImgEl.naturalWidth > 0) {
+          return { w: staticImgEl.naturalWidth, h: staticImgEl.naturalHeight, el: staticImgEl, fit: 'contain' };
+        }
+        return null;
+      }
+
+      function sourceNormToStagePx(pt, srcW, srcH, fit, stageW, stageH) {
+        const sx = pt.x * srcW;
+        const sy = pt.y * srcH;
+        if (fit === 'cover') {
+          const scale = Math.max(stageW / srcW, stageH / srcH);
+          const offsetX = (srcW * scale - stageW) / 2;
+          const offsetY = (srcH * scale - stageH) / 2;
+          return { x: sx * scale - offsetX, y: sy * scale - offsetY };
+        } else {
+          const scale = Math.min(stageW / srcW, stageH / srcH);
+          const padX = (stageW - srcW * scale) / 2;
+          const padY = (stageH - srcH * scale) / 2;
+          return { x: sx * scale + padX, y: sy * scale + padY };
+        }
+      }
+
+      function detectBookQuadFromSource(srcEl, srcW, srcH) {
+        const aw = 180;
+        const ah = Math.max(60, Math.round((aw * srcH) / srcW));
+        if (analyzeCanvas.width !== aw || analyzeCanvas.height !== ah) {
+          analyzeCanvas.width = aw;
+          analyzeCanvas.height = ah;
+        }
+        analyzeCtx.drawImage(srcEl, 0, 0, aw, ah);
+        const data = analyzeCtx.getImageData(0, 0, aw, ah).data;
+        const n = aw * ah;
+        const score = new Uint8Array(n);
+        const hist = new Uint32Array(256);
+
+        // Paper score: high brightness, low color saturation (separates paper from dark desk & colorful objects)
+        for (let i = 0; i < n; i++) {
+          const idx = i * 4;
+          const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+          const maxC = r > g ? (r > b ? r : b) : (g > b ? g : b);
+          const minC = r < g ? (r < b ? r : b) : (g < b ? g : b);
+          const sat = maxC - minC;
+          const lum = (r * 77 + g * 150 + b * 29) >> 8;
+          let sc = lum - ((sat * 45) >> 7);
+          if (sc < 0) sc = 0;
+          if (sc > 255) sc = 255;
+          score[i] = sc;
+          hist[sc]++;
+        }
+
+        // Otsu threshold to separate bright paper spread from darker background
+        let sum = 0;
+        for (let t = 0; t < 256; t++) sum += t * hist[t];
+        let sumB = 0, wB = 0, maxVar = -1, thresh = 128;
+        for (let t = 0; t < 256; t++) {
+          wB += hist[t];
+          if (wB === 0) continue;
+          const wF = n - wB;
+          if (wF === 0) break;
+          sumB += t * hist[t];
+          const mB = sumB / wB;
+          const mF = (sum - sumB) / wF;
+          const diff = mB - mF;
+          const between = wB * wF * diff * diff;
+          if (between > maxVar) {
+            maxVar = between;
+            thresh = t;
+          }
+        }
+        // Require minimum contrast between paper and background
+        if (maxVar < n * n * 18) return null;
+        const cut = Math.max(85, Math.min(215, thresh));
+
+        const mask = new Uint8Array(n);
+        for (let i = 0; i < n; i++) {
+          mask[i] = score[i] >= cut ? 1 : 0;
+        }
+
+        // Find largest connected component via BFS
+        const visited = new Uint8Array(n);
+        const queue = new Int32Array(n);
+        let bestCount = 0;
+        let bestPixels = null;
+
+        for (let i = 0; i < n; i++) {
+          if (!mask[i] || visited[i]) continue;
+          let head = 0, tail = 0;
+          queue[tail++] = i;
+          visited[i] = 1;
+          while (head < tail) {
+            const cur = queue[head++];
+            const x = cur % aw;
+            const y = (cur - x) / aw;
+            if (x > 0 && mask[cur - 1] && !visited[cur - 1]) { visited[cur - 1] = 1; queue[tail++] = cur - 1; }
+            if (x + 1 < aw && mask[cur + 1] && !visited[cur + 1]) { visited[cur + 1] = 1; queue[tail++] = cur + 1; }
+            if (y > 0 && mask[cur - aw] && !visited[cur - aw]) { visited[cur - aw] = 1; queue[tail++] = cur - aw; }
+            if (y + 1 < ah && mask[cur + aw] && !visited[cur + aw]) { visited[cur + aw] = 1; queue[tail++] = cur + aw; }
+          }
+          if (tail > bestCount) {
+            bestCount = tail;
+            bestPixels = queue.slice(0, tail);
+          }
+        }
+
+        const areaRatio = bestCount / n;
+        if (!bestPixels || areaRatio < 0.14 || areaRatio > 0.96) return null;
+
+        // Extract 4 extreme corners (TL, TR, BR, BL) using directional sums
+        let tlX = aw, tlY = ah, tlMin = Infinity;
+        let trX = 0, trY = ah, trMax = -Infinity;
+        let brX = 0, brY = 0, brMax = -Infinity;
+        let blX = aw, blY = 0, blMin = Infinity;
+
+        for (let k = 0; k < bestPixels.length; k++) {
+          const p = bestPixels[k];
+          const x = p % aw;
+          const y = (p - x) / aw;
+          const s1 = x + y;
+          const s2 = x - y;
+          if (s1 < tlMin) { tlMin = s1; tlX = x; tlY = y; }
+          if (s2 > trMax) { trMax = s2; trX = x; trY = y; }
+          if (s1 > brMax) { brMax = s1; brX = x; brY = y; }
+          if (s2 < blMin) { blMin = s2; blX = x; blY = y; }
+        }
+
+        const quad = [
+          { x: tlX / aw, y: tlY / ah },
+          { x: trX / aw, y: trY / ah },
+          { x: brX / aw, y: brY / ah },
+          { x: blX / aw, y: blY / ah }
+        ];
+
+        // Sanity check: quad must be wide enough and tall enough
+        const topW = Math.hypot(quad[1].x - quad[0].x, quad[1].y - quad[0].y);
+        const botW = Math.hypot(quad[2].x - quad[3].x, quad[2].y - quad[3].y);
+        const leftH = Math.hypot(quad[3].x - quad[0].x, quad[3].y - quad[0].y);
+        const rightH = Math.hypot(quad[2].x - quad[1].x, quad[2].y - quad[1].y);
+        if (Math.min(topW, botW) < 0.28 || Math.min(leftH, rightH) < 0.25) return null;
+
+        // Estimate center spine crease (darkest vertical valley between 38% and 62% of the quad width)
+        let bestSpine = 0.5;
+        let minLum = Infinity;
+        for (let s = 38; s <= 62; s++) {
+          const u = s / 100;
+          const topX = quad[0].x + (quad[1].x - quad[0].x) * u;
+          const topY = quad[0].y + (quad[1].y - quad[0].y) * u;
+          const botX = quad[3].x + (quad[2].x - quad[3].x) * u;
+          const botY = quad[3].y + (quad[2].y - quad[3].y) * u;
+          let colSum = 0;
+          const steps = 16;
+          for (let j = 2; j < steps - 2; j++) {
+            const v = j / steps;
+            const px = Math.max(0, Math.min(aw - 1, Math.round((topX + (botX - topX) * v) * aw)));
+            const py = Math.max(0, Math.min(ah - 1, Math.round((topY + (botY - topY) * v) * ah)));
+            colSum += score[py * aw + px];
+          }
+          if (colSum < minLum) {
+            minLum = colSum;
+            bestSpine = u;
+          }
+        }
+
+        return { quad, spine: bestSpine };
+      }
+
+      function clearDetectOverlay() {
+        const ctx = detectOverlayEl.getContext('2d');
+        ctx.clearRect(0, 0, detectOverlayEl.width, detectOverlayEl.height);
+      }
+
+      function drawDetectOverlay() {
+        const rect = stageEl.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(1, Math.round(rect.width * dpr));
+        const h = Math.max(1, Math.round(rect.height * dpr));
+        if (detectOverlayEl.width !== w || detectOverlayEl.height !== h) {
+          detectOverlayEl.width = w;
+          detectOverlayEl.height = h;
+        }
+        const ctx = detectOverlayEl.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+
+        if (!state.autoDetect || !state.detectedQuad) return;
+        const src = getSourceDimensions();
+        if (!src) return;
+
+        const pts = state.detectedQuad.map(p => {
+          const sp = sourceNormToStagePx(p, src.w, src.h, src.fit, rect.width, rect.height);
+          return { x: sp.x * dpr, y: sp.y * dpr };
+        });
+
+        // Translucent mint fill (vFlat style)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        ctx.lineTo(pts[1].x, pts[1].y);
+        ctx.lineTo(pts[2].x, pts[2].y);
+        ctx.lineTo(pts[3].x, pts[3].y);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        ctx.fill();
+
+        // Crisp mint border
+        ctx.lineWidth = 3 * dpr;
+        ctx.strokeStyle = 'rgba(45, 212, 191, 0.95)';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Dashed center spine line inside the detected quad
+        const u = state.manualSpineOverride ? state.splitRatio : state.detectedSpine;
+        const topMid = {
+          x: pts[0].x + (pts[1].x - pts[0].x) * u,
+          y: pts[0].y + (pts[1].y - pts[0].y) * u
+        };
+        const botMid = {
+          x: pts[3].x + (pts[2].x - pts[3].x) * u,
+          y: pts[3].y + (pts[2].y - pts[3].y) * u
+        };
+        ctx.beginPath();
+        ctx.setLineDash([10 * dpr, 7 * dpr]);
+        ctx.moveTo(topMid.x, topMid.y);
+        ctx.lineTo(botMid.x, botMid.y);
+        ctx.lineWidth = 2.5 * dpr;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Corner accent dots
+        ctx.fillStyle = '#2dd4bf';
+        pts.forEach(pt => {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4.5 * dpr, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+
+      function stepDetection(now) {
+        state.detectLoopId = requestAnimationFrame(stepDetection);
+        if (state.tab !== 'camera' || !state.autoDetect || state.sourceMode === 'none') return;
+        if (!reviewModal.classList.contains('hidden')) return;
+        if (now - state.lastDetectTime < 110) return; // ~9fps for smooth low-CPU tracking
+        state.lastDetectTime = now;
+
+        const src = getSourceDimensions();
+        if (!src) return;
+        if (state.sourceMode === 'camera' && videoEl.readyState < 2) return;
+
+        const res = detectBookQuadFromSource(src.el, src.w, src.h);
+        if (res) {
+          state.detectConfidence = Math.min(5, state.detectConfidence + 1);
+          if (!state.detectedQuad) {
+            state.detectedQuad = res.quad;
+            state.detectedSpine = res.spine;
+          } else {
+            // Exponential moving average smoothing for jitter-free vFlat-like glide
+            const a = 0.28;
+            for (let i = 0; i < 4; i++) {
+              state.detectedQuad[i].x += (res.quad[i].x - state.detectedQuad[i].x) * a;
+              state.detectedQuad[i].y += (res.quad[i].y - state.detectedQuad[i].y) * a;
+            }
+            state.detectedSpine += (res.spine - state.detectedSpine) * 0.22;
+          }
+
+          el('detect-dot').className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+          el('detect-status-text').className = 'text-emerald-300 font-medium';
+          el('detect-status-text').textContent = '페이지 인식됨';
+
+          if (!state.manualSpineOverride) {
+            guidePctEl.textContent = `${(state.detectedSpine * 100).toFixed(1)}%`;
+          }
+        } else {
+          state.detectConfidence = Math.max(0, state.detectConfidence - 1);
+          if (state.detectConfidence === 0) {
+            state.detectedQuad = null;
+            el('detect-dot').className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+            el('detect-status-text').className = 'text-amber-300';
+            el('detect-status-text').textContent = '책 영역 찾는 중';
+          }
+        }
+        drawDetectOverlay();
+      }
+
+      function startDetectionLoop() {
+        if (state.detectLoopId) cancelAnimationFrame(state.detectLoopId);
+        state.detectLoopId = requestAnimationFrame(stepDetection);
+      }
+
+      // ============================================================
+      // 4-POINT PERSPECTIVE WARP (Exact Inverse Homography, Pure JS)
+      // ============================================================
+      function solveLinear8(A, b) {
+        const n = 8;
+        const M = A.map((row, i) => [...row, b[i]]);
+        for (let col = 0; col < n; col++) {
+          let pivot = col;
+          for (let r = col + 1; r < n; r++) {
+            if (Math.abs(M[r][col]) > Math.abs(M[pivot][col])) pivot = r;
+          }
+          if (Math.abs(M[pivot][col]) < 1e-10) return null;
+          [M[col], M[pivot]] = [M[pivot], M[col]];
+          const div = M[col][col];
+          for (let c = col; c <= n; c++) M[col][c] /= div;
+          for (let r = 0; r < n; r++) {
+            if (r === col) continue;
+            const factor = M[r][col];
+            for (let c = col; c <= n; c++) M[r][c] -= factor * M[col][c];
+          }
+        }
+        return M.map(row => row[n]);
+      }
+
+      function computeHomography(dstPts, srcPts) {
+        const A = [];
+        const b = [];
+        for (let i = 0; i < 4; i++) {
+          const x = dstPts[i].x, y = dstPts[i].y;
+          const u = srcPts[i].x, v = srcPts[i].y;
+          A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]);
+          b.push(u);
+          A.push([0, 0, 0, x, y, 1, -v * x, -v * y]);
+          b.push(v);
+        }
+        const h = solveLinear8(A, b);
+        if (!h) return null;
+        return [h[0], h[1], h[2], h[3], h[4], h[5], h[6], h[7], 1];
+      }
+
+      function warpQuadToSpreadCanvas(srcCanvas, normQuad, maxOutW = 2000) {
+        const sw = srcCanvas.width;
+        const sh = srcCanvas.height;
+        const srcPts = normQuad.map(p => ({ x: p.x * sw, y: p.y * sh }));
+
+        // If quad is essentially the full frame, skip warp for speed
+        const isFull =
+          Math.abs(normQuad[0].x) < 0.01 && Math.abs(normQuad[0].y) < 0.01 &&
+          Math.abs(normQuad[1].x - 1) < 0.01 && Math.abs(normQuad[1].y) < 0.01 &&
+          Math.abs(normQuad[2].x - 1) < 0.01 && Math.abs(normQuad[2].y - 1) < 0.01 &&
+          Math.abs(normQuad[3].x) < 0.01 && Math.abs(normQuad[3].y - 1) < 0.01;
+        if (isFull) return srcCanvas;
+
+        const wTop = Math.hypot(srcPts[1].x - srcPts[0].x, srcPts[1].y - srcPts[0].y);
+        const wBot = Math.hypot(srcPts[2].x - srcPts[3].x, srcPts[2].y - srcPts[3].y);
+        const hLeft = Math.hypot(srcPts[3].x - srcPts[0].x, srcPts[3].y - srcPts[0].y);
+        const hRight = Math.hypot(srcPts[2].x - srcPts[1].x, srcPts[2].y - srcPts[1].y);
+
+        let outW = Math.max(200, Math.round(Math.max(wTop, wBot)));
+        let outH = Math.max(150, Math.round(Math.max(hLeft, hRight)));
+        if (outW > maxOutW) {
+          const scale = maxOutW / outW;
+          outW = maxOutW;
+          outH = Math.max(150, Math.round(outH * scale));
+        }
+
+        const dstPts = [
+          { x: 0, y: 0 },
+          { x: outW - 1, y: 0 },
+          { x: outW - 1, y: outH - 1 },
+          { x: 0, y: outH - 1 }
+        ];
+        const H = computeHomography(dstPts, srcPts);
+        if (!H) return srcCanvas;
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = outW;
+        outCanvas.height = outH;
+        const outCtx = outCanvas.getContext('2d');
+        const outImg = outCtx.createImageData(outW, outH);
+        const dst = outImg.data;
+        const srcData = srcCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, sw, sh).data;
+
+        const [h0, h1, h2, h3, h4, h5, h6, h7, h8] = H;
+        const swMax = sw - 2;
+        const shMax = sh - 2;
+
+        for (let y = 0; y < outH; y++) {
+          let ux = h1 * y + h2;
+          let vx = h4 * y + h5;
+          let wx = h7 * y + h8;
+          let rowOffset = y * outW * 4;
+          for (let x = 0; x < outW; x++) {
+            const invW = 1 / wx;
+            const u = ux * invW;
+            const v = vx * invW;
+            const ui = u | 0;
+            const vi = v | 0;
+
+            if (ui >= 0 && ui <= swMax && vi >= 0 && vi <= shMax) {
+              const fu = u - ui;
+              const fv = v - vi;
+              const o00 = (vi * sw + ui) * 4;
+              const o10 = o00 + 4;
+              const o01 = o00 + sw * 4;
+              const o11 = o01 + 4;
+              const w00 = (1 - fu) * (1 - fv);
+              const w10 = fu * (1 - fv);
+              const w01 = (1 - fu) * fv;
+              const w11 = fu * fv;
+
+              dst[rowOffset]     = srcData[o00] * w00 + srcData[o10] * w10 + srcData[o01] * w01 + srcData[o11] * w11;
+              dst[rowOffset + 1] = srcData[o00 + 1] * w00 + srcData[o10 + 1] * w10 + srcData[o01 + 1] * w01 + srcData[o11 + 1] * w11;
+              dst[rowOffset + 2] = srcData[o00 + 2] * w00 + srcData[o10 + 2] * w10 + srcData[o01 + 2] * w01 + srcData[o11 + 2] * w11;
+              dst[rowOffset + 3] = 255;
+            } else {
+              dst[rowOffset + 3] = 255;
+            }
+            ux += h0;
+            vx += h3;
+            wx += h6;
+            rowOffset += 4;
+          }
+        }
+        outCtx.putImageData(outImg, 0, 0);
+        return outCanvas;
+      }
+
       function generateSampleBookSpread() {
         const w = 1600;
         const h = 1080;
@@ -821,99 +1331,98 @@
         c.height = h;
         const ctx = c.getContext('2d');
 
-        ctx.fillStyle = '#2d333d';
+        // Darker desk backdrop to showcase real-time auto-detection
+        ctx.fillStyle = '#1e2430';
         ctx.fillRect(0, 0, w, h);
 
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.fillRect(88, 76, w - 160, h - 140);
+        // Slight perspective/tilt book spread
+        ctx.save();
+        ctx.translate(w / 2, h / 2);
+        ctx.rotate(-0.028);
+        ctx.translate(-w / 2, -h / 2);
 
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(76, 62, w - 152, h - 124);
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.fillRect(118, 94, w - 220, h - 170);
 
-        const leftGrad = ctx.createLinearGradient(96, 0, 800, 0);
+        const leftGrad = ctx.createLinearGradient(120, 0, 800, 0);
         leftGrad.addColorStop(0, '#f3efe4');
         leftGrad.addColorStop(0.86, '#f6f2e9');
-        leftGrad.addColorStop(1, '#c8c2b4');
+        leftGrad.addColorStop(1, '#c4beb0');
         ctx.fillStyle = leftGrad;
-        ctx.fillRect(96, 78, 704, h - 156);
+        ctx.fillRect(120, 96, 680, h - 192);
 
-        const rightGrad = ctx.createLinearGradient(800, 0, 1504, 0);
-        rightGrad.addColorStop(0, '#c2bcb0');
+        const rightGrad = ctx.createLinearGradient(800, 0, 1480, 0);
+        rightGrad.addColorStop(0, '#bdb7a9');
         rightGrad.addColorStop(0.14, '#f6f2e9');
         rightGrad.addColorStop(1, '#f3efe4');
         ctx.fillStyle = rightGrad;
-        ctx.fillRect(800, 78, 704, h - 156);
+        ctx.fillRect(800, 96, 680, h - 192);
 
-        const spineX = 808;
+        const spineX = 804;
         const spineGrad = ctx.createLinearGradient(spineX - 24, 0, spineX + 24, 0);
         spineGrad.addColorStop(0, 'rgba(0,0,0,0)');
-        spineGrad.addColorStop(0.5, 'rgba(0,0,0,0.38)');
+        spineGrad.addColorStop(0.5, 'rgba(0,0,0,0.42)');
         spineGrad.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = spineGrad;
-        ctx.fillRect(spineX - 24, 78, 48, h - 156);
+        ctx.fillRect(spineX - 24, 96, 48, h - 192);
 
         function drawPageContent(startX, pageNum, title, lines) {
           ctx.fillStyle = '#64748b';
-          ctx.font = '600 20px sans-serif';
-          ctx.fillText('MODERN WEB SCANNING GUIDE', startX, 146);
-
+          ctx.font = '600 19px sans-serif';
+          ctx.fillText('AUTO PAGE DETECTION DEMO', startX, 158);
           ctx.fillStyle = '#1e293b';
-          ctx.font = '700 34px sans-serif';
-          ctx.fillText(title, startX, 224);
-
+          ctx.font = '700 32px sans-serif';
+          ctx.fillText(title, startX, 232);
           ctx.fillStyle = '#334155';
-          ctx.font = '400 22px sans-serif';
-          let y = 286;
+          ctx.font = '400 21px sans-serif';
+          let y = 290;
           lines.forEach(line => {
             ctx.fillText(line, startX, y);
-            y += 40;
+            y += 38;
           });
-
           ctx.fillStyle = '#e2e8f0';
-          ctx.fillRect(startX, y + 18, 520, 180);
+          ctx.fillRect(startX, y + 14, 490, 165);
           ctx.strokeStyle = '#94a3b8';
           ctx.lineWidth = 2;
-          ctx.strokeRect(startX, y + 18, 520, 180);
+          ctx.strokeRect(startX, y + 14, 490, 165);
+          ctx.fillStyle = '#10b981';
+          ctx.fillRect(startX + 34, y + 52, 180, 88);
           ctx.fillStyle = '#0ea5e9';
-          ctx.fillRect(startX + 36, y + 60, 190, 96);
-          ctx.fillStyle = '#38bdf8';
-          ctx.fillRect(startX + 294, y + 60, 190, 96);
-          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(startX + 276, y + 52, 180, 88);
+          ctx.fillStyle = '#ffffff';
           ctx.font = '600 18px sans-serif';
-          ctx.fillText('LEFT PAGE', startX + 82, y + 114);
-          ctx.fillText('RIGHT PAGE', startX + 332, y + 114);
-
+          ctx.fillText('LEFT PAGE', startX + 76, y + 102);
+          ctx.fillText('RIGHT PAGE', startX + 312, y + 102);
           ctx.fillStyle = '#475569';
-          ctx.font = '600 20px monospace';
-          ctx.fillText(String(pageNum), startX + 245, h - 118);
+          ctx.font = '600 19px monospace';
+          ctx.fillText(String(pageNum), startX + 230, h - 134);
         }
 
-        drawPageContent(156, 12, '1장. 제본선 정렬의 원리', [
-          '펼쳐진 책을 가로모드로 촬영할 때는',
-          '중앙 세로 가이드선을 책이 접히는 부분에',
-          '정확히 맞추는 것이 가장 중요합니다.',
-          '제본선이 화면 중앙에서 살짝 벗어나더라도',
-          '드래그로 미세조정하면 깔끔하게 분할됩니다.',
-          '모든 이미지 처리는 기기 안에서 진행됩니다.',
-          '서버로 전송되지 않아 빠르고 안전합니다.'
+        drawPageContent(174, 12, '1장. 페이지 자동 인식', [
+          '책이 약간 기울어져 있어도 실시간으로',
+          '민트색 테두리가 종이 영역을 감지합니다.',
+          '셔터를 누르면 4개 모서리를 기준으로',
+          '기울기를 반듯하게 편 뒤 좌우로 나눕니다.',
+          '확인 창 없이 바로 다음 페이지를 찍어',
+          '빠르게 연속 스캔할 수 있습니다.'
         ]);
 
-        drawPageContent(868, 13, '2장. 화질 보정과 PDF 저장', [
-          '촬영 후 필터 프리셋을 선택해 제본선',
-          '그림자를 완화하고 글자 대비를 높일 수',
-          '있습니다. 일반 서적은 좌→우 순서를,',
-          '만화나 종서는 우→좌 순서를 선택하세요.',
-          '누적된 페이지는 개별 JPG/PNG 파일은 물론',
-          'ZIP 압축 또는 한 권의 PDF 파일로 묶어',
-          '바로 열람하고 공유할 수 있습니다.'
+        drawPageContent(860, 13, '2장. 즉시 저장과 PDF 변환', [
+          '저장된 페이지는 우측 하단 썸네일에',
+          '즉시 누적되며, 보관함에서 순서를 바꾸거나',
+          '직전 촬영본의 모서리를 다시 다듬을 수',
+          '있습니다. 모든 스캔이 끝나면 ZIP 또는',
+          '한 권의 PDF 파일로 바로 저장해 보세요.'
         ]);
-
+        ctx.restore();
         return c;
       }
 
       function loadImageFromCanvas(canvas) {
         stopCamera();
         state.sourceMode = 'image';
+        state.detectedQuad = null;
+        state.manualSpineOverride = false;
         videoEl.classList.add('hidden');
         staticImgEl.src = canvas.toDataURL('image/jpeg', 0.94);
         staticImgEl.classList.remove('hidden');
@@ -921,7 +1430,10 @@
         showOverlays(true);
         applyPreviewFilterClass();
         updateGuideUI(0.5);
-        showToast('샘플 책이 로드되었습니다. 셔터 버튼을 눌러 분할해 보세요.');
+        staticImgEl.onload = () => {
+          startDetectionLoop();
+        };
+        showToast('샘플 책 로드 완료 — 셔터를 누르면 즉시 분할 저장됩니다.');
       }
 
       function handleFileUpload(file) {
@@ -932,6 +1444,8 @@
           img.onload = () => {
             stopCamera();
             state.sourceMode = 'image';
+            state.detectedQuad = null;
+            state.manualSpineOverride = false;
             videoEl.classList.add('hidden');
             staticImgEl.src = ev.target.result;
             staticImgEl.classList.remove('hidden');
@@ -939,7 +1453,8 @@
             showOverlays(true);
             applyPreviewFilterClass();
             updateGuideUI(0.5);
-            showToast('사진을 불러왔습니다. 제본선을 맞추고 촬영 버튼을 누르세요.');
+            startDetectionLoop();
+            showToast('사진을 불러왔습니다. 셔터 버튼을 눌러 바로 분할하세요.');
           };
           img.onerror = () => showToast('이미지를 읽지 못했습니다.');
           img.src = ev.target.result;
@@ -978,31 +1493,6 @@
         return state.splitRatio;
       }
 
-      function captureCurrentSource() {
-        const c = document.createElement('canvas');
-        const ctx = c.getContext('2d');
-
-        if (state.sourceMode === 'camera' && videoEl.videoWidth > 0) {
-          c.width = videoEl.videoWidth;
-          c.height = videoEl.videoHeight;
-          ctx.drawImage(videoEl, 0, 0, c.width, c.height);
-        } else if (state.sourceMode === 'image' && staticImgEl.naturalWidth > 0) {
-          c.width = staticImgEl.naturalWidth;
-          c.height = staticImgEl.naturalHeight;
-          ctx.drawImage(staticImgEl, 0, 0, c.width, c.height);
-        } else {
-          return;
-        }
-
-        flashEl.classList.remove('hidden');
-        flashEl.classList.remove('flash-overlay');
-        void flashEl.offsetWidth;
-        flashEl.classList.add('flash-overlay');
-
-        const mappedRatio = computeSourceSplitRatio();
-        openReviewModal(c, mappedRatio);
-      }
-
       function applyCanvasFilter(canvas, filterType) {
         if (filterType === 'original') return;
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -1039,22 +1529,175 @@
         return out;
       }
 
-      function renderReviewPreviews() {
+      function makeThumbnail(canvas, maxWidth = 360) {
+        const scale = Math.min(1, maxWidth / canvas.width);
+        const t = document.createElement('canvas');
+        t.width = Math.max(1, Math.round(canvas.width * scale));
+        t.height = Math.max(1, Math.round(canvas.height * scale));
+        t.getContext('2d').drawImage(canvas, 0, 0, t.width, t.height);
+        return t.toDataURL('image/jpeg', 0.78);
+      }
+
+      function commitSpreadToPages(srcCanvas, quad, splitRatio, filter, replacePageIds = null) {
+        const spreadCanvas = warpQuadToSpreadCanvas(srcCanvas, quad, 2000);
+        const splitX = Math.round(spreadCanvas.width * splitRatio);
+        const leftC = buildSplitCanvas(spreadCanvas, 0, splitX, filter);
+        const rightC = buildSplitCanvas(spreadCanvas, splitX, spreadCanvas.width - splitX, filter);
+
+        const pair = state.order === 'ltr'
+          ? [{ c: leftC, side: 'L' }, { c: rightC, side: 'R' }]
+          : [{ c: rightC, side: 'R' }, { c: leftC, side: 'L' }];
+
+        const format = el('export-format').value || 'image/jpeg';
+        const now = Date.now();
+        const created = pair.map((item, idx) => ({
+          id: `${now}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+          dataUrl: item.c.toDataURL(format, format === 'image/jpeg' ? 0.92 : undefined),
+          mime: format,
+          thumbUrl: makeThumbnail(item.c),
+          filter,
+          side: item.side,
+          width: item.c.width,
+          height: item.c.height
+        }));
+
+        if (replacePageIds && replacePageIds.length === 2) {
+          const i0 = state.pages.findIndex(p => p.id === replacePageIds[0]);
+          const i1 = state.pages.findIndex(p => p.id === replacePageIds[1]);
+          if (i0 !== -1 && i1 !== -1) {
+            state.pages[i0] = created[0];
+            state.pages[i1] = created[1];
+          } else {
+            state.pages.push(...created);
+          }
+        } else {
+          state.pages.push(...created);
+        }
+
+        state.lastSpread = {
+          canvas: srcCanvas,
+          quad: quad.map(p => ({ x: p.x, y: p.y })),
+          splitRatio,
+          filter,
+          pageIds: created.map(p => p.id)
+        };
+
+        updateGalleryUI();
+        updateOrderLabels();
+        return created;
+      }
+
+      function captureCurrentSource() {
+        const c = document.createElement('canvas');
+        const ctx = c.getContext('2d');
+
+        if (state.sourceMode === 'camera' && videoEl.videoWidth > 0) {
+          c.width = videoEl.videoWidth;
+          c.height = videoEl.videoHeight;
+          ctx.drawImage(videoEl, 0, 0, c.width, c.height);
+        } else if (state.sourceMode === 'image' && staticImgEl.naturalWidth > 0) {
+          c.width = staticImgEl.naturalWidth;
+          c.height = staticImgEl.naturalHeight;
+          ctx.drawImage(staticImgEl, 0, 0, c.width, c.height);
+        } else {
+          return;
+        }
+
+        // Shutter flash feedback
+        flashEl.classList.remove('hidden');
+        flashEl.classList.remove('flash-overlay');
+        void flashEl.offsetWidth;
+        flashEl.classList.add('flash-overlay');
+
+        const fullQuad = [
+          { x: 0, y: 0 },
+          { x: 1, y: 0 },
+          { x: 1, y: 1 },
+          { x: 0, y: 1 }
+        ];
+        const useQuad = (state.autoDetect && state.detectedQuad)
+          ? state.detectedQuad.map(p => ({ x: p.x, y: p.y }))
+          : fullQuad;
+
+        const useSplit = (state.autoDetect && state.detectedQuad && !state.manualSpineOverride)
+          ? state.detectedSpine
+          : computeSourceSplitRatio();
+
+        if (state.autoSave) {
+          // Instant save without blocking dialog: user can immediately flip & shoot next page
+          const startNum = state.pages.length + 1;
+          commitSpreadToPages(c, useQuad, Math.max(0.2, Math.min(0.8, useSplit)), state.filter);
+          showToast(`${startNum}·${startNum + 1}쪽 저장 완료 — 바로 다음 페이지를 촬영하세요`);
+        } else {
+          openReviewModal(c, useQuad, useSplit, state.filter, null);
+        }
+      }
+
+      // ============================================================
+      // REVIEW / 4-CORNER FINE-TUNING MODAL
+      // ============================================================
+      function drawReviewQuadAndHandles() {
         if (!state.pendingCapture) return;
-        const { canvas, splitRatio, filter } = state.pendingCapture;
-
-        const pct = `${(splitRatio * 100).toFixed(1)}%`;
-        reviewPctEl.textContent = pct;
-
+        const { quad, splitRatio } = state.pendingCapture;
         const wrapRect = reviewSourceWrap.getBoundingClientRect();
         const cRect = reviewSourceCanvas.getBoundingClientRect();
-        const leftOffset = cRect.left - wrapRect.left + cRect.width * splitRatio;
+        if (cRect.width <= 0 || cRect.height <= 0) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const rw = Math.max(1, Math.round(wrapRect.width * dpr));
+        const rh = Math.max(1, Math.round(wrapRect.height * dpr));
+        if (reviewQuadOverlay.width !== rw || reviewQuadOverlay.height !== rh) {
+          reviewQuadOverlay.width = rw;
+          reviewQuadOverlay.height = rh;
+        }
+        const ox = cRect.left - wrapRect.left;
+        const oy = cRect.top - wrapRect.top;
+
+        const pts = quad.map(p => ({
+          x: ox + p.x * cRect.width,
+          y: oy + p.y * cRect.height
+        }));
+
+        // Update 4 draggable corner handle positions
+        pts.forEach((pt, idx) => {
+          cornerHandles[idx].style.left = `${pt.x}px`;
+          cornerHandles[idx].style.top = `${pt.y}px`;
+        });
+
+        // Draw mint polygon + center dashed spine
+        const ctx = reviewQuadOverlay.getContext('2d');
+        ctx.clearRect(0, 0, rw, rh);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x * dpr, pts[0].y * dpr);
+        ctx.lineTo(pts[1].x * dpr, pts[1].y * dpr);
+        ctx.lineTo(pts[2].x * dpr, pts[2].y * dpr);
+        ctx.lineTo(pts[3].x * dpr, pts[3].y * dpr);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+        ctx.fill();
+        ctx.lineWidth = 2.5 * dpr;
+        ctx.strokeStyle = '#10b981';
+        ctx.stroke();
+        ctx.restore();
+
+        const leftOffset = ox + cRect.width * (quad[0].x + (quad[1].x - quad[0].x) * splitRatio);
         reviewGuideLine.style.left = `${leftOffset}px`;
         reviewGuideHit.style.left = `${leftOffset}px`;
+      }
 
-        const splitX = Math.round(canvas.width * splitRatio);
-        const leftC = buildSplitCanvas(canvas, 0, splitX, filter);
-        const rightC = buildSplitCanvas(canvas, splitX, canvas.width - splitX, filter);
+      function renderReviewPreviews() {
+        if (!state.pendingCapture) return;
+        const { canvas, quad, splitRatio, filter } = state.pendingCapture;
+        reviewPctEl.textContent = `${(splitRatio * 100).toFixed(1)}%`;
+
+        drawReviewQuadAndHandles();
+
+        // Fast preview warp (max 900px wide for instant dragging feedback)
+        const previewSpread = warpQuadToSpreadCanvas(canvas, quad, 900);
+        const splitX = Math.round(previewSpread.width * splitRatio);
+        const leftC = buildSplitCanvas(previewSpread, 0, splitX, filter);
+        const rightC = buildSplitCanvas(previewSpread, splitX, previewSpread.width - splitX, filter);
 
         reviewLeftCanvas.width = leftC.width;
         reviewLeftCanvas.height = leftC.height;
@@ -1073,12 +1716,15 @@
         updateOrderLabels();
       }
 
-      function openReviewModal(srcCanvas, ratio) {
+      function openReviewModal(srcCanvas, quad, ratio, filter, replacePageIds = null) {
         state.pendingCapture = {
           canvas: srcCanvas,
+          quad: quad.map(p => ({ x: p.x, y: p.y })),
           splitRatio: Math.max(0.2, Math.min(0.8, ratio)),
-          filter: state.filter
+          filter: filter || state.filter,
+          replacePageIds
         };
+        el('review-save-label').textContent = replacePageIds ? '보정 결과 덮어쓰기' : '2페이지 확정 저장';
         reviewSourceCanvas.width = srcCanvas.width;
         reviewSourceCanvas.height = srcCanvas.height;
         reviewSourceCanvas.getContext('2d').drawImage(srcCanvas, 0, 0);
@@ -1091,45 +1737,12 @@
         state.pendingCapture = null;
       }
 
-      function makeThumbnail(canvas, maxWidth = 360) {
-        const scale = Math.min(1, maxWidth / canvas.width);
-        const t = document.createElement('canvas');
-        t.width = Math.max(1, Math.round(canvas.width * scale));
-        t.height = Math.max(1, Math.round(canvas.height * scale));
-        t.getContext('2d').drawImage(canvas, 0, 0, t.width, t.height);
-        return t.toDataURL('image/jpeg', 0.78);
-      }
-
       function savePendingCapture() {
         if (!state.pendingCapture) return;
-        const { canvas, splitRatio, filter } = state.pendingCapture;
-        const splitX = Math.round(canvas.width * splitRatio);
-        const leftC = buildSplitCanvas(canvas, 0, splitX, filter);
-        const rightC = buildSplitCanvas(canvas, splitX, canvas.width - splitX, filter);
-
-        const pair = state.order === 'ltr'
-          ? [{ c: leftC, side: 'L' }, { c: rightC, side: 'R' }]
-          : [{ c: rightC, side: 'R' }, { c: leftC, side: 'L' }];
-
-        const format = el('export-format').value || 'image/jpeg';
-        const now = Date.now();
-        pair.forEach((item, idx) => {
-          state.pages.push({
-            id: `${now}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-            dataUrl: item.c.toDataURL(format, format === 'image/jpeg' ? 0.92 : undefined),
-            mime: format,
-            thumbUrl: makeThumbnail(item.c),
-            filter,
-            side: item.side,
-            width: item.c.width,
-            height: item.c.height
-          });
-        });
-
+        const { canvas, quad, splitRatio, filter, replacePageIds } = state.pendingCapture;
+        commitSpreadToPages(canvas, quad, splitRatio, filter, replacePageIds);
         closeReviewModal();
-        updateGalleryUI();
-        updateOrderLabels();
-        showToast('좌·우 2페이지가 보관함에 저장되었습니다.');
+        showToast(replacePageIds ? '보정된 2페이지로 업데이트했습니다.' : '좌·우 2페이지가 보관함에 저장되었습니다.');
       }
 
       function updateCounts() {
@@ -1141,6 +1754,7 @@
         el('btn-clear-all').disabled = count === 0;
         el('btn-download-zip').disabled = count === 0;
         el('btn-download-pdf').disabled = count === 0;
+        el('btn-edit-last-spread').disabled = !state.lastSpread || count === 0;
 
         const thumbWrap = el('last-thumb');
         if (count > 0) {
@@ -1227,7 +1841,11 @@
           ? 'px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500 text-white transition flex items-center gap-1.5'
           : 'px-3 py-1.5 rounded-lg text-xs font-medium text-gray-300 hover:text-white transition flex items-center gap-1.5';
 
-        if (!isCam) updateGalleryUI();
+        if (!isCam) {
+          updateGalleryUI();
+        } else {
+          setTimeout(ensureVideoPlaying, 120);
+        }
       }
 
       async function downloadAllAsZip() {
@@ -1285,7 +1903,6 @@
             const p = state.pages[i];
             const w = Math.max(1, p.width || 1000);
             const h = Math.max(1, p.height || 1400);
-            // Match each page's exact aspect ratio with standard 210mm base width
             const pageW = 210;
             const pageH = Number(((pageW * h) / w).toFixed(2));
             const orientation = pageW > pageH ? 'landscape' : 'portrait';
@@ -1311,10 +1928,11 @@
         }
       }
 
-      // Pointer drag helper for live camera guide line
+      // Pointer drag for live camera spine guide
       let draggingLive = false;
       guideHitEl.addEventListener('pointerdown', (e) => {
         draggingLive = true;
+        state.manualSpineOverride = true;
         guideHitEl.setPointerCapture(e.pointerId);
         e.preventDefault();
       });
@@ -1323,11 +1941,12 @@
         const rect = stageEl.getBoundingClientRect();
         const ratio = (e.clientX - rect.left) / rect.width;
         updateGuideUI(ratio);
+        drawDetectOverlay();
       });
       guideHitEl.addEventListener('pointerup', () => { draggingLive = false; });
       guideHitEl.addEventListener('pointercancel', () => { draggingLive = false; });
 
-      // Pointer drag helper for review modal guide line
+      // Pointer drag for review modal spine line
       let draggingReview = false;
       reviewGuideHit.addEventListener('pointerdown', (e) => {
         draggingReview = true;
@@ -1338,12 +1957,42 @@
         if (!draggingReview || !state.pendingCapture) return;
         const cRect = reviewSourceCanvas.getBoundingClientRect();
         if (cRect.width <= 0) return;
-        const ratio = Math.max(0.2, Math.min(0.8, (e.clientX - cRect.left) / cRect.width));
+        const { quad } = state.pendingCapture;
+        const minX = cRect.left + quad[0].x * cRect.width;
+        const maxX = cRect.left + quad[1].x * cRect.width;
+        const span = Math.max(20, maxX - minX);
+        const ratio = Math.max(0.2, Math.min(0.8, (e.clientX - minX) / span));
         state.pendingCapture.splitRatio = ratio;
         renderReviewPreviews();
       });
       reviewGuideHit.addEventListener('pointerup', () => { draggingReview = false; });
       reviewGuideHit.addEventListener('pointercancel', () => { draggingReview = false; });
+
+      // Pointer drag for 4 corner handles inside review modal
+      let activeCornerIdx = -1;
+      cornerHandles.forEach((handle, idx) => {
+        handle.addEventListener('pointerdown', (e) => {
+          activeCornerIdx = idx;
+          handle.setPointerCapture(e.pointerId);
+          e.preventDefault();
+        });
+        handle.addEventListener('pointermove', (e) => {
+          if (activeCornerIdx !== idx || !state.pendingCapture) return;
+          const cRect = reviewSourceCanvas.getBoundingClientRect();
+          if (cRect.width <= 0 || cRect.height <= 0) return;
+          const nx = Math.max(0, Math.min(1, (e.clientX - cRect.left) / cRect.width));
+          const ny = Math.max(0, Math.min(1, (e.clientY - cRect.top) / cRect.height));
+          state.pendingCapture.quad[idx] = { x: nx, y: ny };
+          drawReviewQuadAndHandles();
+        });
+        handle.addEventListener('pointerup', () => {
+          if (activeCornerIdx === idx) {
+            activeCornerIdx = -1;
+            renderReviewPreviews();
+          }
+        });
+        handle.addEventListener('pointercancel', () => { activeCornerIdx = -1; });
+      });
 
       // Gallery delegated actions
       el('gallery-grid').addEventListener('click', (e) => {
@@ -1386,6 +2035,19 @@
         showToast(`저장 순서: ${state.order === 'ltr' ? '좌→우 (일반 서적)' : '우→좌 (종서·만화)'}`);
       }
 
+      function toggleAutoDetect() {
+        state.autoDetect = !state.autoDetect;
+        if (!state.autoDetect) state.detectedQuad = null;
+        updateModeBadges();
+        showToast(state.autoDetect ? '페이지 자동 인식 켜짐' : '수동 가이드 모드로 전환');
+      }
+
+      function toggleAutoSave() {
+        state.autoSave = !state.autoSave;
+        updateModeBadges();
+        showToast(state.autoSave ? '즉시 연속 촬영 모드 (확인 없이 바로 저장)' : '검수 모드 (촬영 후 모서리 확인)');
+      }
+
       // Bind UI Controls
       el('tab-camera').addEventListener('click', () => switchTab('camera'));
       el('tab-gallery').addEventListener('click', () => switchTab('gallery'));
@@ -1401,8 +2063,17 @@
         e.target.value = '';
       });
 
-      el('btn-reset-guide').addEventListener('click', () => updateGuideUI(0.5));
+      el('btn-reset-guide').addEventListener('click', () => {
+        state.manualSpineOverride = false;
+        updateGuideUI(0.5);
+        drawDetectOverlay();
+      });
       el('btn-capture').addEventListener('click', captureCurrentSource);
+
+      el('btn-detect-header').addEventListener('click', toggleAutoDetect);
+      el('btn-detect-float').addEventListener('click', toggleAutoDetect);
+      el('btn-autosave-header').addEventListener('click', toggleAutoSave);
+      el('btn-autosave-float').addEventListener('click', toggleAutoSave);
 
       el('btn-order-toggle').addEventListener('click', toggleOrder);
       el('btn-order-float').addEventListener('click', toggleOrder);
@@ -1414,6 +2085,10 @@
       el('btn-fullscreen-header').addEventListener('click', toggleFullscreen);
       el('btn-fullscreen-float').addEventListener('click', toggleFullscreen);
       el('btn-restart-camera').addEventListener('click', startCamera);
+      el('btn-lock-landscape').addEventListener('click', () => tryLandscapeLock(false));
+      el('btn-dismiss-portrait').addEventListener('click', () => {
+        el('portrait-hint').style.setProperty('display', 'none', 'important');
+      });
 
       document.addEventListener('fullscreenchange', () => {
         setTimeout(ensureVideoPlaying, 150);
@@ -1423,10 +2098,6 @@
       });
       window.addEventListener('orientationchange', () => {
         setTimeout(ensureVideoPlaying, 250);
-      });
-      el('btn-lock-landscape').addEventListener('click', () => tryLandscapeLock(false));
-      el('btn-dismiss-portrait').addEventListener('click', () => {
-        el('portrait-hint').style.setProperty('display', 'none', 'important');
       });
 
       el('btn-torch').addEventListener('click', async () => {
@@ -1466,6 +2137,23 @@
         });
       });
 
+      el('btn-review-fullframe').addEventListener('click', () => {
+        if (!state.pendingCapture) return;
+        state.pendingCapture.quad = [
+          { x: 0, y: 0 },
+          { x: 1, y: 0 },
+          { x: 1, y: 1 },
+          { x: 0, y: 1 }
+        ];
+        renderReviewPreviews();
+      });
+
+      el('btn-edit-last-spread').addEventListener('click', () => {
+        if (!state.lastSpread) return;
+        const { canvas, quad, splitRatio, filter, pageIds } = state.lastSpread;
+        openReviewModal(canvas, quad, splitRatio, filter, pageIds);
+      });
+
       el('btn-review-close').addEventListener('click', closeReviewModal);
       el('btn-review-retake').addEventListener('click', closeReviewModal);
       el('btn-review-save').addEventListener('click', savePendingCapture);
@@ -1474,6 +2162,7 @@
       el('btn-confirm-cancel').addEventListener('click', () => el('confirm-modal').classList.add('hidden'));
       el('btn-confirm-ok').addEventListener('click', () => {
         state.pages = [];
+        state.lastSpread = null;
         el('confirm-modal').classList.add('hidden');
         updateGalleryUI();
         updateOrderLabels();
@@ -1497,6 +2186,7 @@
 
       // Init
       refreshIcons();
+      updateModeBadges();
       updateOrderLabels();
       applyPreviewFilterClass();
       updateGuideUI(0.5);
